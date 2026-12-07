@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>HOKKIEN RAIWAYS</title>
+  <circle cx="32" cy="32" r="31" fill="#841634"/>
+  <g fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 16v32m26-32v32M19 33h26"/>
+    <path d="M25 33c8 0 9-12 20-12"/>
+  </g>
+</svg>

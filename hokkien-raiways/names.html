@@ -1,51 +1,45 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#841634">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>解锁地图 · Unlock atlas · HOKKIEN RAIWAYS</title>
-  <script src="./gate.js"></script>
-  <link rel="stylesheet" href="./gate.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>地名与读音 · Place Names and Pronunciation · HOKKIEN RAIWAYS</title>
+  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./styles.css">
+  <style>
+    .gazetteer{max-width:1100px;margin:auto;padding:32px clamp(16px,4vw,48px) 64px;color:#222b2c}
+    .gazetteer h1{margin:0 0 12px;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.13}
+    .gazetteer header p{max-width:78ch;margin:.5em 0;line-height:1.65}
+    .name-filters{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 10px}
+    .name-filters input,.name-filters select,.name-more{border:1px solid #a8b1b1;background:#fff;color:#152526;border-radius:4px;font:inherit;padding:9px 12px}
+    .name-filters input{flex:1 1 260px;min-width:0}
+    #name-count{color:#566164;margin:.4rem 0 1rem}
+    .name-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:0 30px}
+    .name-group{grid-column:1/-1;font-size:1rem;line-height:1.4;margin:20px 0 0;color:#75223a}
+    .name-entry{padding:12px 0;border-top:1px solid #d8dcdc;min-width:0}
+    .name-entry h2{font-size:1.05rem;margin:0 0 .25rem}
+    .name-entry [lang|=nan],.name-entry [lang=en]{font-size:1rem;overflow-wrap:anywhere}
+    .name-area{font-size:.82rem;color:#53615c;margin:.3rem 0}
+    .name-entry summary{color:#6b3548;font-size:.8rem;padding:5px 0;cursor:pointer;width:fit-content}
+    .name-entry dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:.84rem;margin:6px 0}
+    .name-entry dd{margin:0;overflow-wrap:anywhere}
+    .name-entry p,.name-entry .name-sources{font-size:.85rem;line-height:1.5;margin:.45rem 0}
+    .name-entry a{color:#81233e}
+    .name-sources a{margin-right:.75rem}
+    .name-more{display:block;margin:18px auto}.name-more[hidden]{display:none}
+    .names-mast{display:flex;justify-content:space-between;gap:10px}
+    .names-mast nav{display:flex;align-items:center;gap:15px}
+    .names-mast nav a{color:inherit;text-decoration:none}
+    @media(max-width:550px){.names-mast .brand-word{font-size:15px}.names-mast .mark{width:26px;height:26px}.names-mast nav{gap:9px;font-size:12px}.gazetteer{padding-top:22px}}
+  </style>
 </head>
 <body>
-  <header class="mast">
-    <div class="brand" lang="en">
-      <svg viewBox="0 0 64 64" width="39" height="39" aria-hidden="true">
-        <circle cx="32" cy="32" r="31" fill="#841634"/>
-        <path d="M19 16v32m26-32v32M19 33h26M25 33c8 0 9-12 20-12"
-              fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      HOKKIEN RAIWAYS
-    </div>
-  </header>
-  <main>
-    <section class="gate" aria-labelledby="gate-title">
-      <h1 id="gate-title">私人铁路地图<span lang="en">Private rail atlas</span></h1>
-      <div id="gate-status" role="status" aria-live="polite">
-        <p>正在检查访问权限。<span lang="en">Checking access.</span></p>
-      </div>
-      <form id="unlock-form" hidden>
-        <label for="pin">访问口令 <span lang="en">Passcode</span></label>
-        <div class="password-field">
-          <input id="pin" type="password" autocomplete="current-password" required
-                 autocapitalize="off" spellcheck="false" aria-describedby="gate-status">
-          <button type="button" id="toggle-pin" aria-pressed="false" aria-label="显示口令 / Show passcode">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.4-6.5 10-6.5S22 12 22 12s-3.4 6.5-10 6.5S2 12 2 12Z"/>
-              <circle cx="12" cy="12" r="2.6"/><path id="eye-slash" d="M3 3l18 18" hidden/>
-            </svg>
-          </button>
-        </div>
-        <button type="submit" id="unlock-button" class="primary">解锁地图 <span lang="en">Unlock atlas</span></button>
-      </form>
-      <button type="button" id="retry" hidden>重新连接 <span lang="en">Reconnect</span></button>
-      <noscript><p>请启用 JavaScript 以解锁地图。<span lang="en">Enable JavaScript to unlock the atlas.</span></p></noscript>
-    </section>
-  </main>
-</body>
-</html>
+<header class="mast names-mast"><a class="brand" href="./#map"><img class="mark" src="./assets/hokkien-mark.svg" width="48" height="48" alt=""><span class="brand-word" lang="en">HOKKIEN RAIWAYS</span></a><nav aria-label="相关页面"><a href="./#map">地图 Map</a><a href="./research.html">研究 Research</a></nav></header>
+<main class="gazetteer">
+  <header><h1>地名与读音 <span lang="en">Place Names and Pronunciation</span></h1>
+    <p>专名按闽南语连写，设施和站位用英文。思北写 <b lang="nan-Latn">Supak</b>，尚义机场写 <b lang="en">Shionggi Airport</b>；厦门沿用 <b lang="en">Amoy</b>。原来写作 o 和 oo 的两种闽南语元音统一写 o，元音鼻化省写，n、ng 韵尾保留。同安 <b lang="nan-Latn">Tangua</b> 的 ng 就是韵尾。</p>
+    <p lang="en">Hokkien place names are joined within each word. Facilities and station directions use English, as in Supak (思北) and Shionggi Airport (尚义机场). Amoy keeps its historical name. The spelling uses o for both former o vowels, omits vowel nasalization and retains consonant endings such as ng in Tangua (同安).</p>
+    <details><summary>怎样读 ch、ts、sh、s · Reading the consonants</summary>
+    <p>泉州 <b lang="nan-Latn">Tsuanchiu</b> 同时用到 ts 和 ch。本图选用厦门市区的一种读法，齿龈音 ts、tsh、s 在 i 或前滑音 j 前腭化，分别写 ch、chh、sh。第二组里的 chh 是送气音。思北 <b lang="nan-Latn">Supak</b> 的 s 保持齿龈音。词条内保留资料的原始音标。<a href="https://www11.ihp.sinica.edu.tw/storage/w2_file/4177IfKIdLN.pdf#page=5">董同龢《厦门方言的音韵》，第 235 页</a></p>
+    <p lang="en">Tsuanchiu (泉州) illustrates both ts and ch. This atlas follows an Amoy pronunciation in which ts, tsh and s become palatal before i or the glide j, written ch, chh and sh. The extra h in chh marks aspiration. Supak retains s. Source transcriptions are preserved in each entry.</p></details></header>
+  <div class="name-filters"><input type="search" id="name-search" aria-label="查名称、读音或线路编号 / Search names, readings or line codes" placeholder="查名称、读音或线路编号 · Search names, readings or line codes"><select id="name-type" aria-label="地图对象 / Map feature"><option value="">全部 · All</option><option value="station">车站 · Stations</option><option value="line">线路 · Lines</option><option value="place">地名 · Places</option></select></div>
+  <p id="name-count" role="status">读取地名中 · Loading names</p><div id="name-list" class="name-list"></div><button class="name-more" id="name-more" hidden>显示更多 · Show more</button>
+</main><script defer src="./gazetteer.js"></script></body></html>

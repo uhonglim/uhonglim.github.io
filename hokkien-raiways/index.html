@@ -1,51 +1,417 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#841634">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>解锁地图 · Unlock atlas · HOKKIEN RAIWAYS</title>
-  <script src="./gate.js"></script>
-  <link rel="stylesheet" href="./gate.css">
-</head>
-<body>
-  <header class="mast">
-    <div class="brand" lang="en">
-      <svg viewBox="0 0 64 64" width="39" height="39" aria-hidden="true">
-        <circle cx="32" cy="32" r="31" fill="#841634"/>
-        <path d="M19 16v32m26-32v32M19 33h26M25 33c8 0 9-12 20-12"
-              fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      HOKKIEN RAIWAYS
-    </div>
-  </header>
-  <main>
-    <section class="gate" aria-labelledby="gate-title">
-      <h1 id="gate-title">私人铁路地图<span lang="en">Private rail atlas</span></h1>
-      <div id="gate-status" role="status" aria-live="polite">
-        <p>正在检查访问权限。<span lang="en">Checking access.</span></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#841634" />
+    <meta
+      name="description"
+      content="浏览厦门、漳州和泉州（含金门）的市内铁路、跨城市域铁路和城际铁路，按城市与服务类型查找线路、车站及换乘。"
+    />
+    <title>轨道交通图 · HOKKIEN RAIWAYS</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./map-engine.js" defer></script>
+    <script src="./route-planner.js" defer></script>
+    <script src="./ui.js" defer></script>
+  </head>
+  <body>
+    <header class="mast">
+      <a
+        class="brand"
+        href="#map"
+        aria-label="HOKKIEN RAIWAYS，全网地图 / Network map"
+      >
+        <img
+          class="mark"
+          width="48"
+          height="48"
+          src="./assets/hokkien-mark.svg"
+          alt=""
+        />
+        <span class="brand-word" lang="en">HOKKIEN RAIWAYS</span>
+      </a>
+      <nav class="top-nav" aria-label="主要导航 / Main navigation">
+        <button type="button" id="nav-map" aria-current="page">
+          地图<span lang="en">Map</span>
+        </button>
+        <button type="button" id="nav-stops">
+          站点<span lang="en">Stations</span>
+        </button>
+        <button type="button" id="nav-trip" aria-haspopup="dialog">
+          行程<span lang="en">Journey</span>
+        </button>
+        <a id="nav-research" href="./research.html"
+          >研究<span lang="en">Research</span></a
+        >
+      </nav>
+      <button
+        type="button"
+        id="fullscreen"
+        class="icon-button"
+        title="切换全屏 / Full screen"
+        aria-label="切换全屏 / Full screen"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" />
+        </svg>
+      </button>
+    </header>
+    <div class="network-bar">
+      <div class="region-nav" role="group" aria-label="选择城市 / Select city">
+        <label for="region-filter">城市 <small lang="en">City</small></label>
+        <span class="select-wrapper area-wrapper"
+          ><span
+            aria-hidden="true"
+            id="area-readout"
+            class="select-readout"
+          ></span
+          ><select id="region-filter" aria-label="选择城市 / Select city">
+            <option value="">全网</option>
+            <option value="厦门">厦门</option>
+            <option value="漳州">漳州</option>
+            <option value="泉州">泉州</option>
+          </select></span
+        >
+        <div id="region-tabs" aria-label="城市选项 / City options"></div>
       </div>
-      <form id="unlock-form" hidden>
-        <label for="pin">访问口令 <span lang="en">Passcode</span></label>
-        <div class="password-field">
-          <input id="pin" type="password" autocomplete="current-password" required
-                 autocapitalize="off" spellcheck="false" aria-describedby="gate-status">
-          <button type="button" id="toggle-pin" aria-pressed="false" aria-label="显示口令 / Show passcode">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.4-6.5 10-6.5S22 12 22 12s-3.4 6.5-10 6.5S2 12 2 12Z"/>
-              <circle cx="12" cy="12" r="2.6"/><path id="eye-slash" d="M3 3l18 18" hidden/>
+      <label class="service-filter" for="service-filter"
+        ><span>类型 <small lang="en">Type</small></span
+        ><span class="select-wrapper system-wrapper"
+          ><span
+            aria-hidden="true"
+            id="system-readout"
+            class="select-readout"
+          ></span
+          ><select id="service-filter" aria-label="服务类型 / Service type">
+            <option value="">全部类型 · All types</option>
+            <option value="urban">市内铁路 · Urban rail</option>
+            <option value="crossCity">跨城市域铁路 · Cross-city regional rail</option>
+            <option value="intercity">城际铁路 · Intercity rail</option>
+          </select></span
+        ></label
+      >
+      <span id="net-stats" aria-live="polite"></span>
+    </div>
+    <main class="workbench">
+      <section
+        class="map-shell"
+        aria-label="闽南铁路地图 / Hokkien railway map"
+      >
+        <div id="map-stage"></div>
+        <p id="map-status" role="status">正在载入轨道交通图 · Loading map…</p>
+        <div class="map-controls" aria-label="地图视图控制 / Map controls">
+          <button
+            type="button"
+            id="zoom-in"
+            aria-label="放大地图 / Zoom in"
+            title="放大 / Zoom in (+)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
+          <button
+            type="button"
+            id="zoom-out"
+            aria-label="缩小地图 / Zoom out"
+            title="缩小 / Zoom out (−)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="map-reset"
+            aria-label="查看全网 / Network view"
+            title="查看全网 / Network view (0)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="map-country"
+            aria-label="查看全国范围 / Country view"
+            title="查看全国范围 / Country view"
+            aria-pressed="false"
+          >
+            全国<span lang="en">Country</span>
+          </button>
         </div>
-        <button type="submit" id="unlock-button" class="primary">解锁地图 <span lang="en">Unlock atlas</span></button>
+      </section>
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="线路与车站 / Lines and stations"
+      >
+        <button
+          class="sheet-handle"
+          id="sheet-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="side-body"
+        >
+          <span class="handle-line" aria-hidden="true"></span
+          ><span id="sheet-title">浏览线路与车站</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 15 6-6 6 6" />
+          </svg>
+        </button>
+        <div class="side-body" id="side-body">
+          <div class="side-top">
+            <div class="side-title">
+              <h1 id="side-heading">运营线路</h1>
+              <span id="side-count"></span>
+            </div>
+            <label class="search-box"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="5.5" />
+                <path d="m15 15 5 5" />
+              </svg>
+              <input
+                id="search"
+                type="search"
+                placeholder="站名或线路 · Station or line"
+                autocomplete="off"
+                aria-label="搜索车站或线路 / Search stations and lines"
+              /><kbd>/</kbd>
+            </label>
+          </div>
+          <p id="catalog-warning" role="status" hidden>
+            双语名称未载入，请刷新。 Bilingual names could not be loaded.
+            Refresh to retry.
+          </p>
+          <div id="side-content" class="side-content" aria-busy="true"></div>
+          <div class="label-setting">
+            <label for="label-mode">地图站名 · Station labels</label
+            ><span class="select-wrapper mode-wrapper"
+              ><span
+                aria-hidden="true"
+                id="label-readout"
+                class="select-readout"
+                ><span
+                  >自动<span class="english-name" lang="en">Auto</span></span
+                ></span
+              ><select id="label-mode">
+                <option value="auto">自动 · Auto</option>
+                <option value="all">更多站名 · More labels</option>
+                <option value="none">隐藏 · Off</option>
+              </select></span
+            >
+          </div>
+        </div>
+      </aside>
+    </main>
+    <footer class="hud-foot">
+      <div class="foot-map-info">
+        <span class="concept">架空线网 · Fictional network</span
+        ><button
+          type="button"
+          class="legend-button"
+          id="nav-info"
+          aria-haspopup="dialog"
+        >
+          图例 · Legend
+        </button>
+      </div>
+      <span class="desktop-hint"
+        >拖动平移 · 滚轮缩放 / Drag to pan · Scroll to zoom</span
+      >
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+    </footer>
+    <dialog id="info" aria-labelledby="info-title">
+      <div class="info-head">
+        <h2 id="info-title">
+          图例与数据 <small lang="en">Map key and data</small>
+        </h2>
+        <button
+          id="info-close"
+          type="button"
+          class="icon-button"
+          aria-label="关闭图例与数据 / Close map key"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p>
+        本图展示厦门、漳州和泉州的架空铁路网络与国界。金门归入泉州服务区。综合站的不同站台计为一站。高峰班距为工作日调度设定。<br /><span
+          lang="en"
+          >The map shows a fictional rail network and national boundary covering
+          <span id="key-areas">the three cities</span>. <span id="key-island">Kim-mng</span> is part of the <span id="key-city">Tsuan-tsiu</span> service area.
+          Platforms within the same interchange count as a single station. Peak
+          headways follow the proposed weekday service plan.</span
+        >
+      </p>
+      <section id="number-guide" hidden>
+        <h3>线路编号 · Line codes</h3>
+        <dl id="number-series"></dl>
+        <p>同一条线路全程使用同一编号。<br><span lang="en">Each line keeps its code throughout the journey.</span></p>
+      </section>
+      <dl class="key">
+        <div>
+          <dt><i class="sample-track" aria-hidden="true"></i></dt>
+          <dd>彩色线表示运营线路 · Coloured line for a rail service</dd>
+        </div>
+        <div>
+          <dt><i class="sample-border" aria-hidden="true"></i></dt>
+          <dd>
+            淡金虚线表示架空国界 · Dashed gold line for the fictional national
+            boundary
+          </dd>
+        </div>
+        <div>
+          <dt><i class="sample-stop"></i></dt>
+          <dd>普通站 · Regular station</dd>
+        </div>
+        <div id="platform-legend-row" hidden>
+          <dt><i class="sample-platform" aria-hidden="true"></i></dt>
+          <dd>同一车站分设站台 · Separate platforms within one station</dd>
+        </div>
+        <div>
+          <dt><i class="sample-transfer"></i></dt>
+          <dd>换乘站 · Interchange</dd>
+        </div>
+      </dl>
+      <p>
+        线路与站点采用 WGS84 坐标。道路数据来自
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >OpenStreetMap</a
+        >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
+          href="./assets/national-map.json"
+          >地图数据说明</a
+        >。
+      </p>
+      <p lang="en">
+        Lines and stations use WGS84 coordinates. Road data come from
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >OpenStreetMap</a
+        >, supplemented in some areas by Natural Earth. Sources for the terrain,
+        water features and fictional boundary are listed in the
+        <a href="./assets/national-map.json">map data notes</a>.
+      </p>
+      <p class="data-credit" lang="en">
+        Contains modified Copernicus Sentinel-2 data (2025–2026)
+      </p>
+      <div class="info-actions">
+        <a href="./research.html">线路研究 · Research</a
+        ><a href="./assets/network.json" download>线网数据 · Network data</a>
+      </div>
+    </dialog>
+    <dialog id="trip" aria-labelledby="trip-title">
+      <div class="info-head">
+        <h2 id="trip-title">
+          乘车路径 <small lang="en">Journey planner</small>
+        </h2>
+        <button
+          type="button"
+          id="trip-close"
+          class="icon-button"
+          aria-label="关闭乘车路径 / Close planner"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="trip-policy">
+        可查询市内铁路、跨城市域铁路与城际铁路。总距离包括乘车里程与有数据的站内换乘距离。<br /><span
+          lang="en"
+          >Search urban, cross-city regional and intercity rail services. Total distance includes the
+          rail journey and mapped platform transfers.</span
+        >
+      </p>
+      <form id="trip-form" novalidate>
+        <div class="trip-fields">
+          <label for="trip-from"
+            ><span class="ui-label"
+              >起点<span class="english-name" lang="en">From</span></span
+            ><input
+              type="text"
+              id="trip-from"
+              placeholder="站名 · Station"
+              list="trip-stations"
+              autocomplete="off"
+          /></label>
+          <button
+            type="button"
+            id="trip-swap"
+            aria-label="交换起点和终点 / Swap stations"
+            title="交换起点和终点 / Swap stations"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
+            </svg>
+          </button>
+          <label for="trip-to"
+            ><span class="ui-label"
+              >终点<span class="english-name" lang="en">To</span></span
+            ><input
+              type="text"
+              id="trip-to"
+              placeholder="站名 · Station"
+              list="trip-stations"
+              autocomplete="off"
+          /></label>
+        </div>
+        <datalist id="trip-stations"></datalist>
+        <fieldset class="trip-preference">
+          <legend>路径偏好 · Route preference</legend>
+          <label
+            ><input
+              type="radio"
+              name="preference"
+              value="distance"
+              checked
+            /><span class="ui-label"
+              >距离最短<span class="english-name" lang="en"
+                >Shortest distance</span
+              ></span
+            ></label
+          >
+          <label
+            ><input type="radio" name="preference" value="transfers" /><span
+              class="ui-label"
+              >换乘最少<span class="english-name" lang="en"
+                >Fewest transfers</span
+              ></span
+            ></label
+          >
+        </fieldset>
+        <button type="submit" id="trip-find">
+          <span class="ui-label"
+            >查询乘车路径<span lang="en" class="english-name"
+              >Find journey</span
+            ></span
+          >
+        </button>
       </form>
-      <button type="button" id="retry" hidden>重新连接 <span lang="en">Reconnect</span></button>
-      <noscript><p>请启用 JavaScript 以解锁地图。<span lang="en">Enable JavaScript to unlock the atlas.</span></p></noscript>
-    </section>
-  </main>
-</body>
+      <section id="trip-result" aria-live="polite" aria-atomic="true"></section>
+    </dialog>
+    <noscript
+      >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
+      <a href="./assets/network.json"
+        >下载线路数据 · Download network data</a
+      ></noscript
+    >
+  </body>
 </html>
