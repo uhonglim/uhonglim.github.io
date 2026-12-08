@@ -353,13 +353,27 @@ window.MetroPlanner = (() => {
           if (previous.id !== from || !edge) return null;
           path.push({from: previous, to: current, edge});
         }
-        const end = stations.indexOf(to), start = stations.indexOf(from), step = Math.sign(end - start);
-        for (let i = start; i !== end; i += step) {
-          const edge = current.adjacent.find(e => !e.transfer && e.to.id === stations[i + step]);
-          if (!edge) return null;
-          path.push({from: current, to: edge.to, edge});
-          current = edge.to;
-        }
+        const end = stations.indexOf(to), start = stations.indexOf(from);
+        // A loop repeats its first stop at the end and can be ridden either way round.
+        const loop = services.get(lineId).loop;
+        const ride = step => {
+          const rides = [];
+          const size = loop ? stations.length - 1 : stations.length;
+          for (let i = start, here = current; i !== end;) {
+            i = loop ? (i + step + size) % size : i + step;
+            const edge = here.adjacent.find(e => !e.transfer && e.to.id === stations[i]);
+            if (!edge) return null;
+            rides.push({from: here, to: edge.to, edge});
+            here = edge.to;
+          }
+          return rides;
+        };
+        const length = rides => rides.reduce((sum, r) => sum + r.edge.km, 0);
+        const options = (loop ? [1, -1] : [Math.sign(end - start)]).map(ride).filter(Boolean);
+        if (!options.length) return null;
+        const rides = options.sort((a, b) => length(a) - length(b))[0];
+        path.push(...rides);
+        current = rides.at(-1).to;
         previous = current;
       }
       return describePath(path, preference);
@@ -386,7 +400,7 @@ window.MetroTimes = (() => {
       if (!line || line.stations.length !== service.stations.length ||
           !line.stations.every((s,i) => s === service.stations[i]))
         throw new Error("Operating study and route map differ at " + id);
-      const stops = line.stations.map((station, index) => {
+      const stops = (service.loop ? line.stations.slice(0, -1) : line.stations).map((station, index) => {
         if (!stations.has(station)) stations.set(station, []);
         const stop = {station, lineId: id, index};
         stations.get(station).push(stop);
@@ -406,7 +420,7 @@ window.MetroTimes = (() => {
         return {first: Math.min(...ends), last: Math.max(...ends),
           headway: band.headway, headways: headwaysFor(band.headwaysByReferenceTime)};
       });
-      lines.set(id, {stops, trains, run: prefix(line.run || []), dwell: prefix(line.dwell || []),
+      lines.set(id, {stops, trains, loop: service.loop, run: prefix(line.run || []), dwell: prefix(line.dwell || []),
         headway: line.headway, headways: headwaysFor(line.headwaysByReferenceTime), bands});
     }
 
@@ -420,8 +434,15 @@ window.MetroTimes = (() => {
         for (const band of line.bands)
           if (i >= band.first && j <= band.last)
             headway = Math.min(headway, band.headways.get(scenario) ?? band.headway);
-        return {run: line.run[j]-line.run[i], dwell: line.dwell[j]-line.dwell[i+1],
-          wait: headway/2, headway};
+        let run = line.run[j]-line.run[i], dwell = line.dwell[j]-line.dwell[i+1];
+        if (line.loop) {
+          const around = line.run.at(-1) - run;
+          if (around < run) {
+            run = around;
+            dwell = line.dwell[line.stops.length] - (line.dwell[j+1]-line.dwell[i]);
+          }
+        }
+        return {run, dwell, wait: headway/2, headway};
       }
       let best = null;
       for (const train of line.trains) {

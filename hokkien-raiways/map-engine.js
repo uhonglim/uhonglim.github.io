@@ -93,7 +93,7 @@ window.MetroMap = (() => {
     for(const l of routes) {
       l.stations.forEach((id,i)=>{
         const p=stops.get(id);p.lines.push(l.id);
-        if(i===0||i===l.stations.length-1) {p.endpoint=true;p.terminalLines.push(l.id);}
+        if(!l.loop&&(i===0||i===l.stations.length-1)) {p.endpoint=true;p.terminalLines.push(l.id);}
       });
       const points=l.segments.flat().map(([x,y])=>project(x,y)).concat(l.stations.map(id=>stops.get(id)));
       if(points.length) routeBounds.set(l.id,bounds(points));
@@ -497,7 +497,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=64849be66817').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=6ef5c647e4a0').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -643,7 +643,7 @@ window.MetroMap = (() => {
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
           const regionalHub=state.rail&&transfer&&s.lines.filter(id=>services?.has(id)).length>1;
           const islandHub=islandOverview&&transfer ? 70+s.lines.length*3+
-            (s.lines.includes('K1')?3:0)+(s.lines.includes('A1')?2:0)+(s.lines.includes('I4')?2:0) : 0;
+            (s.lines.includes('J1')?3:0)+(s.lines.includes('A1')?2:0)+(s.lines.includes('I4')?2:0) : 0;
           labels.push({s,n,p,r,score:selected?100:islandHub|| (regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10)});
         }
       }
@@ -674,7 +674,7 @@ window.MetroMap = (() => {
       }
       function placeCodes() {
         if(state.station||state.line||state.labels==='none'||!services)return;
-        const order=state.island?['A1','K1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
+        const order=state.island?['J1','A1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
         for(const id of order) {
           const badge=regionalCode(lineById.get(id));
           set(badge.node,'display','none');
