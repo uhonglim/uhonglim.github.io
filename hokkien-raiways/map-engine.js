@@ -493,7 +493,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=5b7c11623ef4').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=69420ca75da5').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);

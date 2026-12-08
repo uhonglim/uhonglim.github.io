@@ -381,16 +381,28 @@ window.MetroTimes = (() => {
         const dwell = prefix(train.stops.map(([,a,d]) => a !== null && d !== null ? d-a : 0));
         return {number: train.number, calls, dwell};
       });
-      const headways = new Map(Object.entries(line.headwaysByReferenceTime || {}).map(([time, minutes]) =>
+      const headwaysFor = times => new Map(Object.entries(times || {}).map(([time, minutes]) =>
         [Number(time.slice(0,2))*60+Number(time.slice(3)), minutes]));
-      lines.set(id, {stops, trains, run: prefix(line.run || []), dwell: prefix(line.dwell || []), headway: line.headway, headways});
+      const bands = (line.frequencyBands || []).map(band => {
+        const ends = band.between.map(s => line.stations.indexOf(s));
+        if (ends.includes(-1) || ends[0] === ends[1]) throw new Error("Invalid service interval on " + id);
+        return {first: Math.min(...ends), last: Math.max(...ends),
+          headway: band.headway, headways: headwaysFor(band.headwaysByReferenceTime)};
+      });
+      lines.set(id, {stops, trains, run: prefix(line.run || []), dwell: prefix(line.dwell || []),
+        headway: line.headway, headways: headwaysFor(line.headwaysByReferenceTime), bands});
     }
 
     function ride(from, to, ready, scenario) {
       const line = lines.get(from.lineId);
       if (!line.trains.length) {
         const [i,j] = [Math.min(from.index,to.index), Math.max(from.index,to.index)];
-        const headway = line.headways.get(scenario) ?? line.headway;
+        let headway = line.headways.get(scenario) ?? line.headway;
+        // Bands give the combined interval including through trains. A ride across
+        // a turnback needs a train that serves both ends, with one initial wait.
+        for (const band of line.bands)
+          if (i >= band.first && j <= band.last)
+            headway = Math.min(headway, band.headways.get(scenario) ?? band.headway);
         return {run: line.run[j]-line.run[i], dwell: line.dwell[j]-line.dwell[i+1],
           wait: headway/2, headway};
       }

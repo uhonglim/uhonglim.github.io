@@ -399,6 +399,11 @@
       copy.append(endpointPair(line, "small", stops));
     }
     row.append(tag(line), copy);
+    if (islandDirectory && (line.id === "A1" || line.id === "K1")) {
+      const eastWest = line.id === "K1";
+      row.append(pair("small", "service-chip", eastWest ? "东西向" : "南北向",
+        eastWest ? "East–west" : "North–south"));
+    }
     if (showService)
       row.append(
         pair(
@@ -617,7 +622,9 @@
         line.trunkPeakHeadwayMinutes + " min",
       );
     const peakLabel = line.peakHeadwayLabel || line.branchScheduleLabel;
-    if (typeof peakLabel === "string" && peakLabel.trim()) {
+    if (line.frequencyBands?.length && line.serviceScheduleLabel) {
+      addMetric("行车安排 · Service", dual(line.serviceScheduleLabel, scheduleEn(line, line.serviceScheduleLabel)));
+    } else if (typeof peakLabel === "string" && peakLabel.trim()) {
       addMetric(
         line.branchName
           ? "本支高峰安排 · Branch service"
@@ -820,7 +827,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json?v=5b7c11623ef4").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json?v=69420ca75da5").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1704,11 +1711,15 @@
         "Running " + min(t.run) + " · Dwell " + min(t.dwell) + " · Waiting " + min(t.wait) + " · Interchange " + min(t.walk) + " min"));
       const used = new Set(route.legs.map(leg => leg.lineId));
       const notes = [];
-      if ([...used].some(code => code !== "I2" && code !== "I4"))
-        notes.push(["固定班距线路按规划高峰班距的一半估算每次候车。",
-          "Regular services use half the planned peak headway at each boarding."]);
-      if (used.has("I4")) notes.push(["I4 在07时、18时按30分钟班距，12时、16时按60分钟班距，平均候车分别为15或30分钟。班次须落实干线时隙。",
-        "I4 assumes 30-minute intervals at 07:00 and 18:00 and 60-minute intervals at noon and 16:00, averaging 15 or 30 minutes of waiting. Train paths need to be secured."]);
+      if ([...used].some(code => code !== "I2"))
+        notes.push(["候车按能直达本段终点的列车班距折半估算。各班距为规划情景。",
+          "Expected waiting is half the planned interval for trains serving both ends of each leg."]);
+      for (const code of used) {
+        const line = lineById.get(code);
+        if ((line.frequencyBands?.length || code === "I4") && line.serviceScheduleLabel) {
+          notes.push([code + " " + line.serviceScheduleLabel + "。", code + " " + scheduleEn(line, line.serviceScheduleLabel) + "."]);
+        }
+      }
       if (used.has("I2")) notes.push(["I2 按 " + t.date + " 当日逐班到发时刻计算候车。",
         "I2 waits follow individual train times in the " + t.date + " sample timetable."]);
       if (route.transferCount) notes.push(["换乘通行含步行和换层余量。", "Interchange time allows for walking and changing levels."]);
@@ -1856,7 +1867,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=5b7c11623ef4", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=69420ca75da5", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -1986,7 +1997,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=5b7c11623ef4") {
+    if (path === "./assets/network.json?v=69420ca75da5") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2002,8 +2013,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=5b7c11623ef4"),
-        loadJson("./assets/names.json?v=5b7c11623ef4").catch(() => ({})),
+        loadJson("./assets/network.json?v=69420ca75da5"),
+        loadJson("./assets/names.json?v=69420ca75da5").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);
