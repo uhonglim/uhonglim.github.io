@@ -1,0 +1,1818 @@
+{
+  "sources": {
+    "beforeNetworkSha256": "44590cf3002cabf46230e61b12fc198a31a550f0757f443c96b79fd5c7311b4a",
+    "afterNetworkSha256": "e730aea2f6128c3c8b086267364f53c810005926e1b5d83c90b740ac5a917659",
+    "plannerSha256": "bcf3930ace05e2a1cba602e785355bda0b6db6b2efc390c93ea153c34840416c"
+  },
+  "method": "Same current planner on both releases. Unordered distinct physical station pairs, equal weights. Rail km plus modelled minimum inter-platform distance, not surveyed walking distance or travel time. Balanced adds the stated km penalty per change, then breaks ties by fewer changes. Pareto counts use the two dimensions of the selected itinerary. Length comparisons use a 1-metre reporting threshold.",
+  "balancedPenaltyEquivalentKm": 3,
+  "stationCount": 279,
+  "islandStationCount": 66,
+  "cohorts": {
+    "wholeNetwork": {
+      "balanced": {
+        "pairs": 38781,
+        "before": {
+          "direct": 3958,
+          "meanChanges": 2.1204,
+          "meanTotalKm": 62.3855,
+          "meanEquivalentKm": 68.7466
+        },
+        "after": {
+          "direct": 4019,
+          "meanChanges": 2.0982,
+          "meanTotalKm": 62.193,
+          "meanEquivalentKm": 68.4876
+        },
+        "changes": {
+          "decreased": 898,
+          "unchanged": 37179,
+          "increased": 704
+        },
+        "km": {
+          "decreased": 2200,
+          "unchanged": 36243,
+          "increased": 338
+        },
+        "equivalentKm": {
+          "decreased": 2392,
+          "unchanged": 36243,
+          "increased": 146
+        },
+        "pareto": {
+          "better": 1496,
+          "worse": 146,
+          "unchanged": 36243,
+          "tradeoff": 896
+        }
+      },
+      "distance": {
+        "pairs": 38781,
+        "before": {
+          "direct": 3645,
+          "meanChanges": 2.518,
+          "meanTotalKm": 62.0385,
+          "meanEquivalentKm": 69.5926
+        },
+        "after": {
+          "direct": 3666,
+          "meanChanges": 2.4374,
+          "meanTotalKm": 61.92,
+          "meanEquivalentKm": 69.2323
+        },
+        "changes": {
+          "decreased": 1652,
+          "unchanged": 37017,
+          "increased": 112
+        },
+        "km": {
+          "decreased": 2381,
+          "unchanged": 36253,
+          "increased": 147
+        },
+        "equivalentKm": {
+          "decreased": 2278,
+          "unchanged": 36253,
+          "increased": 250
+        },
+        "pareto": {
+          "better": 2269,
+          "worse": 147,
+          "unchanged": 36253,
+          "tradeoff": 112
+        }
+      },
+      "transfers": {
+        "pairs": 38781,
+        "before": {
+          "direct": 3983,
+          "meanChanges": 1.8913,
+          "meanTotalKm": 64.3783,
+          "meanEquivalentKm": 70.0523
+        },
+        "after": {
+          "direct": 4137,
+          "meanChanges": 1.8664,
+          "meanTotalKm": 64.2409,
+          "meanEquivalentKm": 69.8399
+        },
+        "changes": {
+          "decreased": 894,
+          "unchanged": 37887,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 1501,
+          "unchanged": 36767,
+          "increased": 513
+        },
+        "equivalentKm": {
+          "decreased": 1564,
+          "unchanged": 36767,
+          "increased": 450
+        },
+        "pareto": {
+          "better": 1501,
+          "worse": 150,
+          "unchanged": 36767,
+          "tradeoff": 363
+        }
+      }
+    },
+    "mixedIslandOutside": {
+      "balanced": {
+        "pairs": 14058,
+        "before": {
+          "direct": 554,
+          "meanChanges": 2.6776,
+          "meanTotalKm": 60.2746,
+          "meanEquivalentKm": 68.3075
+        },
+        "after": {
+          "direct": 554,
+          "meanChanges": 2.5955,
+          "meanTotalKm": 59.9333,
+          "meanEquivalentKm": 67.7196
+        },
+        "changes": {
+          "decreased": 761,
+          "unchanged": 13087,
+          "increased": 210
+        },
+        "km": {
+          "decreased": 1582,
+          "unchanged": 12277,
+          "increased": 199
+        },
+        "equivalentKm": {
+          "decreased": 1685,
+          "unchanged": 12277,
+          "increased": 96
+        },
+        "pareto": {
+          "better": 1372,
+          "worse": 96,
+          "unchanged": 12277,
+          "tradeoff": 313
+        }
+      },
+      "distance": {
+        "pairs": 14058,
+        "before": {
+          "direct": 450,
+          "meanChanges": 3.2847,
+          "meanTotalKm": 59.8813,
+          "meanEquivalentKm": 69.7353
+        },
+        "after": {
+          "direct": 450,
+          "meanChanges": 3.1352,
+          "meanTotalKm": 59.6042,
+          "meanEquivalentKm": 69.0099
+        },
+        "changes": {
+          "decreased": 1126,
+          "unchanged": 12836,
+          "increased": 96
+        },
+        "km": {
+          "decreased": 1770,
+          "unchanged": 12191,
+          "increased": 97
+        },
+        "equivalentKm": {
+          "decreased": 1677,
+          "unchanged": 12191,
+          "increased": 190
+        },
+        "pareto": {
+          "better": 1674,
+          "worse": 97,
+          "unchanged": 12191,
+          "tradeoff": 96
+        }
+      },
+      "transfers": {
+        "pairs": 14058,
+        "before": {
+          "direct": 554,
+          "meanChanges": 2.3522,
+          "meanTotalKm": 62.2111,
+          "meanEquivalentKm": 69.2676
+        },
+        "after": {
+          "direct": 554,
+          "meanChanges": 2.3038,
+          "meanTotalKm": 61.7786,
+          "meanEquivalentKm": 68.69
+        },
+        "changes": {
+          "decreased": 680,
+          "unchanged": 13378,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 1406,
+          "unchanged": 12351,
+          "increased": 301
+        },
+        "equivalentKm": {
+          "decreased": 1421,
+          "unchanged": 12351,
+          "increased": 286
+        },
+        "pareto": {
+          "better": 1406,
+          "worse": 101,
+          "unchanged": 12351,
+          "tradeoff": 200
+        }
+      }
+    },
+    "islandToShangyi": {
+      "balanced": {
+        "pairs": 66,
+        "before": {
+          "direct": 1,
+          "meanChanges": 1.6667,
+          "meanTotalKm": 33.4002,
+          "meanEquivalentKm": 38.4002
+        },
+        "after": {
+          "direct": 1,
+          "meanChanges": 1.6061,
+          "meanTotalKm": 33.2982,
+          "meanEquivalentKm": 38.1163
+        },
+        "changes": {
+          "decreased": 4,
+          "unchanged": 62,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 3,
+          "unchanged": 62,
+          "increased": 1
+        },
+        "equivalentKm": {
+          "decreased": 4,
+          "unchanged": 62,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 3,
+          "worse": 0,
+          "unchanged": 62,
+          "tradeoff": 1
+        }
+      },
+      "distance": {
+        "pairs": 66,
+        "before": {
+          "direct": 1,
+          "meanChanges": 1.8333,
+          "meanTotalKm": 33.3123,
+          "meanEquivalentKm": 38.8123
+        },
+        "after": {
+          "direct": 1,
+          "meanChanges": 1.7879,
+          "meanTotalKm": 33.1884,
+          "meanEquivalentKm": 38.552
+        },
+        "changes": {
+          "decreased": 3,
+          "unchanged": 63,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 3,
+          "unchanged": 63,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 3,
+          "unchanged": 63,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 3,
+          "worse": 0,
+          "unchanged": 63,
+          "tradeoff": 0
+        }
+      },
+      "transfers": {
+        "pairs": 66,
+        "before": {
+          "direct": 1,
+          "meanChanges": 1.6667,
+          "meanTotalKm": 33.4002,
+          "meanEquivalentKm": 38.4002
+        },
+        "after": {
+          "direct": 1,
+          "meanChanges": 1.3333,
+          "meanTotalKm": 35.5369,
+          "meanEquivalentKm": 39.5369
+        },
+        "changes": {
+          "decreased": 22,
+          "unchanged": 44,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 3,
+          "unchanged": 44,
+          "increased": 19
+        },
+        "equivalentKm": {
+          "decreased": 4,
+          "unchanged": 44,
+          "increased": 18
+        },
+        "pareto": {
+          "better": 3,
+          "worse": 0,
+          "unchanged": 44,
+          "tradeoff": 19
+        }
+      }
+    },
+    "withinIsland": {
+      "balanced": {
+        "pairs": 2145,
+        "before": {
+          "direct": 562,
+          "meanChanges": 0.9193,
+          "meanTotalKm": 8.3722,
+          "meanEquivalentKm": 11.1303
+        },
+        "after": {
+          "direct": 623,
+          "meanChanges": 0.8452,
+          "meanTotalKm": 8.2817,
+          "meanEquivalentKm": 10.8174
+        },
+        "changes": {
+          "decreased": 105,
+          "unchanged": 2032,
+          "increased": 8
+        },
+        "km": {
+          "decreased": 110,
+          "unchanged": 1928,
+          "increased": 107
+        },
+        "equivalentKm": {
+          "decreased": 167,
+          "unchanged": 1928,
+          "increased": 50
+        },
+        "pareto": {
+          "better": 102,
+          "worse": 50,
+          "unchanged": 1928,
+          "tradeoff": 65
+        }
+      },
+      "distance": {
+        "pairs": 2145,
+        "before": {
+          "direct": 527,
+          "meanChanges": 1.1678,
+          "meanTotalKm": 8.132,
+          "meanEquivalentKm": 11.6355
+        },
+        "after": {
+          "direct": 548,
+          "meanChanges": 1.1263,
+          "meanTotalKm": 7.9915,
+          "meanEquivalentKm": 11.3705
+        },
+        "changes": {
+          "decreased": 57,
+          "unchanged": 2074,
+          "increased": 14
+        },
+        "km": {
+          "decreased": 119,
+          "unchanged": 1976,
+          "increased": 50
+        },
+        "equivalentKm": {
+          "decreased": 111,
+          "unchanged": 1976,
+          "increased": 58
+        },
+        "pareto": {
+          "better": 105,
+          "worse": 50,
+          "unchanged": 1976,
+          "tradeoff": 14
+        }
+      },
+      "transfers": {
+        "pairs": 2145,
+        "before": {
+          "direct": 562,
+          "meanChanges": 0.8009,
+          "meanTotalKm": 9.0487,
+          "meanEquivalentKm": 11.4515
+        },
+        "after": {
+          "direct": 716,
+          "meanChanges": 0.6662,
+          "meanTotalKm": 9.3987,
+          "meanEquivalentKm": 11.3973
+        },
+        "changes": {
+          "decreased": 214,
+          "unchanged": 1931,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 95,
+          "unchanged": 1838,
+          "increased": 212
+        },
+        "equivalentKm": {
+          "decreased": 143,
+          "unchanged": 1838,
+          "increased": 164
+        },
+        "pareto": {
+          "better": 95,
+          "worse": 49,
+          "unchanged": 1838,
+          "tradeoff": 163
+        }
+      }
+    },
+    "islandToJinjiang": {
+      "balanced": {
+        "pairs": 66,
+        "before": {
+          "direct": 0,
+          "meanChanges": 4.8788,
+          "meanTotalKm": 83.9756,
+          "meanEquivalentKm": 98.612
+        },
+        "after": {
+          "direct": 0,
+          "meanChanges": 4.8182,
+          "meanTotalKm": 83.8498,
+          "meanEquivalentKm": 98.3043
+        },
+        "changes": {
+          "decreased": 2,
+          "unchanged": 64,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 5,
+          "unchanged": 60,
+          "increased": 1
+        },
+        "equivalentKm": {
+          "decreased": 6,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 5,
+          "worse": 0,
+          "unchanged": 60,
+          "tradeoff": 1
+        }
+      },
+      "distance": {
+        "pairs": 66,
+        "before": {
+          "direct": 0,
+          "meanChanges": 6,
+          "meanTotalKm": 83.5022,
+          "meanEquivalentKm": 101.5022
+        },
+        "after": {
+          "direct": 0,
+          "meanChanges": 5.9242,
+          "meanTotalKm": 83.3539,
+          "meanEquivalentKm": 101.1266
+        },
+        "changes": {
+          "decreased": 2,
+          "unchanged": 64,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 5,
+          "unchanged": 61,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 5,
+          "unchanged": 61,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 5,
+          "worse": 0,
+          "unchanged": 61,
+          "tradeoff": 0
+        }
+      },
+      "transfers": {
+        "pairs": 66,
+        "before": {
+          "direct": 0,
+          "meanChanges": 4.4545,
+          "meanTotalKm": 86.5829,
+          "meanEquivalentKm": 99.9465
+        },
+        "after": {
+          "direct": 0,
+          "meanChanges": 4.4545,
+          "meanTotalKm": 86.2934,
+          "meanEquivalentKm": 99.657
+        },
+        "changes": {
+          "decreased": 0,
+          "unchanged": 66,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 5,
+          "unchanged": 61,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 5,
+          "unchanged": 61,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 5,
+          "worse": 0,
+          "unchanged": 61,
+          "tradeoff": 0
+        }
+      }
+    },
+    "islandToGaoqi": {
+      "balanced": {
+        "pairs": 128,
+        "before": {
+          "direct": 10,
+          "meanChanges": 1.5781,
+          "meanTotalKm": 11.0491,
+          "meanEquivalentKm": 15.7835
+        },
+        "after": {
+          "direct": 33,
+          "meanChanges": 1,
+          "meanTotalKm": 10.0607,
+          "meanEquivalentKm": 13.0607
+        },
+        "changes": {
+          "decreased": 49,
+          "unchanged": 73,
+          "increased": 6
+        },
+        "km": {
+          "decreased": 43,
+          "unchanged": 62,
+          "increased": 23
+        },
+        "equivalentKm": {
+          "decreased": 66,
+          "unchanged": 62,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 37,
+          "worse": 0,
+          "unchanged": 62,
+          "tradeoff": 29
+        }
+      },
+      "distance": {
+        "pairs": 128,
+        "before": {
+          "direct": 10,
+          "meanChanges": 1.625,
+          "meanTotalKm": 10.9977,
+          "meanEquivalentKm": 15.8727
+        },
+        "after": {
+          "direct": 16,
+          "meanChanges": 1.3906,
+          "meanTotalKm": 9.5092,
+          "meanEquivalentKm": 13.6811
+        },
+        "changes": {
+          "decreased": 26,
+          "unchanged": 90,
+          "increased": 12
+        },
+        "km": {
+          "decreased": 54,
+          "unchanged": 74,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 48,
+          "unchanged": 74,
+          "increased": 6
+        },
+        "pareto": {
+          "better": 42,
+          "worse": 0,
+          "unchanged": 74,
+          "tradeoff": 12
+        }
+      },
+      "transfers": {
+        "pairs": 128,
+        "before": {
+          "direct": 10,
+          "meanChanges": 1.3438,
+          "meanTotalKm": 12.4393,
+          "meanEquivalentKm": 16.4705
+        },
+        "after": {
+          "direct": 46,
+          "meanChanges": 0.6406,
+          "meanTotalKm": 12.2475,
+          "meanEquivalentKm": 14.1694
+        },
+        "changes": {
+          "decreased": 60,
+          "unchanged": 68,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 28,
+          "unchanged": 65,
+          "increased": 35
+        },
+        "equivalentKm": {
+          "decreased": 50,
+          "unchanged": 65,
+          "increased": 13
+        },
+        "pareto": {
+          "better": 28,
+          "worse": 0,
+          "unchanged": 65,
+          "tradeoff": 35
+        }
+      }
+    },
+    "islandToXiangAn": {
+      "balanced": {
+        "pairs": 66,
+        "before": {
+          "direct": 21,
+          "meanChanges": 0.8788,
+          "meanTotalKm": 36.6575,
+          "meanEquivalentKm": 39.2939
+        },
+        "after": {
+          "direct": 21,
+          "meanChanges": 0.8333,
+          "meanTotalKm": 36.3987,
+          "meanEquivalentKm": 38.8987
+        },
+        "changes": {
+          "decreased": 2,
+          "unchanged": 63,
+          "increased": 1
+        },
+        "km": {
+          "decreased": 6,
+          "unchanged": 59,
+          "increased": 1
+        },
+        "equivalentKm": {
+          "decreased": 7,
+          "unchanged": 59,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 5,
+          "worse": 0,
+          "unchanged": 59,
+          "tradeoff": 2
+        }
+      },
+      "distance": {
+        "pairs": 66,
+        "before": {
+          "direct": 11,
+          "meanChanges": 2.0455,
+          "meanTotalKm": 36.0425,
+          "meanEquivalentKm": 42.1789
+        },
+        "after": {
+          "direct": 11,
+          "meanChanges": 1.9394,
+          "meanTotalKm": 35.8815,
+          "meanEquivalentKm": 41.6997
+        },
+        "changes": {
+          "decreased": 3,
+          "unchanged": 63,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 6,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 6,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 6,
+          "worse": 0,
+          "unchanged": 60,
+          "tradeoff": 0
+        }
+      },
+      "transfers": {
+        "pairs": 66,
+        "before": {
+          "direct": 21,
+          "meanChanges": 0.6818,
+          "meanTotalKm": 37.4378,
+          "meanEquivalentKm": 39.4832
+        },
+        "after": {
+          "direct": 21,
+          "meanChanges": 0.6818,
+          "meanTotalKm": 37.0703,
+          "meanEquivalentKm": 39.1158
+        },
+        "changes": {
+          "decreased": 0,
+          "unchanged": 66,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 6,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 6,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 6,
+          "worse": 0,
+          "unchanged": 60,
+          "tradeoff": 0
+        }
+      }
+    },
+    "bothOutsideIsland": {
+      "balanced": {
+        "pairs": 22578,
+        "before": {
+          "direct": 2842,
+          "meanChanges": 1.8875,
+          "meanTotalKm": 68.8312,
+          "meanEquivalentKm": 74.4937
+        },
+        "after": {
+          "direct": 2842,
+          "meanChanges": 1.9076,
+          "meanTotalKm": 68.7218,
+          "meanEquivalentKm": 74.4447
+        },
+        "changes": {
+          "decreased": 32,
+          "unchanged": 22060,
+          "increased": 486
+        },
+        "km": {
+          "decreased": 508,
+          "unchanged": 22038,
+          "increased": 32
+        },
+        "equivalentKm": {
+          "decreased": 540,
+          "unchanged": 22038,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 22,
+          "worse": 0,
+          "unchanged": 22038,
+          "tradeoff": 518
+        }
+      },
+      "distance": {
+        "pairs": 22578,
+        "before": {
+          "direct": 2668,
+          "meanChanges": 2.169,
+          "meanTotalKm": 68.5029,
+          "meanEquivalentKm": 75.0099
+        },
+        "after": {
+          "direct": 2668,
+          "meanChanges": 2.1275,
+          "meanTotalKm": 68.4854,
+          "meanEquivalentKm": 74.8679
+        },
+        "changes": {
+          "decreased": 469,
+          "unchanged": 22107,
+          "increased": 2
+        },
+        "km": {
+          "decreased": 492,
+          "unchanged": 22086,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 490,
+          "unchanged": 22086,
+          "increased": 2
+        },
+        "pareto": {
+          "better": 490,
+          "worse": 0,
+          "unchanged": 22086,
+          "tradeoff": 2
+        }
+      },
+      "transfers": {
+        "pairs": 22578,
+        "before": {
+          "direct": 2867,
+          "meanChanges": 1.708,
+          "meanTotalKm": 70.9842,
+          "meanEquivalentKm": 76.1082
+        },
+        "after": {
+          "direct": 2867,
+          "meanChanges": 1.708,
+          "meanTotalKm": 70.9842,
+          "meanEquivalentKm": 76.1082
+        },
+        "changes": {
+          "decreased": 0,
+          "unchanged": 22578,
+          "increased": 0
+        },
+        "km": {
+          "decreased": 0,
+          "unchanged": 22578,
+          "increased": 0
+        },
+        "equivalentKm": {
+          "decreased": 0,
+          "unchanged": 22578,
+          "increased": 0
+        },
+        "pareto": {
+          "better": 0,
+          "worse": 0,
+          "unchanged": 22578,
+          "tradeoff": 0
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "stations": [
+        "p32",
+        "y09"
+      ],
+      "names": [
+        "软件园二期南门",
+        "会展中心"
+      ],
+      "balanced": [
+        {
+          "changes": 1,
+          "railKm": 6.5685,
+          "transferLowerBoundKm": 0,
+          "totalKm": 6.5685,
+          "lines": [
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 2.4096,
+          "transferLowerBoundKm": 0,
+          "totalKm": 2.4096,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ],
+      "distance": [
+        {
+          "changes": 1,
+          "railKm": 6.5685,
+          "transferLowerBoundKm": 0,
+          "totalKm": 6.5685,
+          "lines": [
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 2.4096,
+          "transferLowerBoundKm": 0,
+          "totalKm": 2.4096,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 6.5685,
+          "transferLowerBoundKm": 0,
+          "totalKm": 6.5685,
+          "lines": [
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 2.4096,
+          "transferLowerBoundKm": 0,
+          "totalKm": 2.4096,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ]
+    },
+    {
+      "stations": [
+        "tw-changhe",
+        "xap-gaoqi-t3"
+      ],
+      "names": [
+        "长河路",
+        "高崎机场T3"
+      ],
+      "balanced": [
+        {
+          "changes": 2,
+          "railKm": 13.3691,
+          "transferLowerBoundKm": 0,
+          "totalKm": 13.3691,
+          "lines": [
+            "A4",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "y03",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 3.8279,
+          "transferLowerBoundKm": 0,
+          "totalKm": 3.8279,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ],
+      "distance": [
+        {
+          "changes": 2,
+          "railKm": 13.3691,
+          "transferLowerBoundKm": 0,
+          "totalKm": 13.3691,
+          "lines": [
+            "A4",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "y03",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 3.8279,
+          "transferLowerBoundKm": 0,
+          "totalKm": 3.8279,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 2,
+          "railKm": 13.3691,
+          "transferLowerBoundKm": 0,
+          "totalKm": 13.3691,
+          "lines": [
+            "A4",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "y03",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 3.8279,
+          "transferLowerBoundKm": 0,
+          "totalKm": 3.8279,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ]
+    },
+    {
+      "stations": [
+        "p05",
+        "xap-gaoqi-t3"
+      ],
+      "names": [
+        "厦门火车站",
+        "高崎机场T3"
+      ],
+      "balanced": [
+        {
+          "changes": 2,
+          "railKm": 14.036,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.036,
+          "lines": [
+            "A1",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "p06n",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 10.4289,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.4289,
+          "lines": [
+            "A1",
+            "A4"
+          ],
+          "changeAt": [
+            "p10"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 2,
+          "railKm": 14.036,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.036,
+          "lines": [
+            "A1",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "p06n",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 10.4289,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.4289,
+          "lines": [
+            "A1",
+            "A4"
+          ],
+          "changeAt": [
+            "p10"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 2,
+          "railKm": 14.036,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.036,
+          "lines": [
+            "A1",
+            "A5",
+            "A7"
+          ],
+          "changeAt": [
+            "p06n",
+            "xi11"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 10.4289,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.4289,
+          "lines": [
+            "A1",
+            "A4"
+          ],
+          "changeAt": [
+            "p10"
+          ]
+        }
+      ]
+    },
+    {
+      "stations": [
+        "y09",
+        "twe4"
+      ],
+      "names": [
+        "会展中心",
+        "五通东"
+      ],
+      "balanced": [
+        {
+          "changes": 1,
+          "railKm": 10.7341,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.7341,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 6.5752,
+          "transferLowerBoundKm": 0,
+          "totalKm": 6.5752,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p32"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 1,
+          "railKm": 10.7341,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.7341,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 6.5752,
+          "transferLowerBoundKm": 0,
+          "totalKm": 6.5752,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p32"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 10.7341,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.7341,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 0,
+          "railKm": 26.4386,
+          "transferLowerBoundKm": 0,
+          "totalKm": 26.4386,
+          "lines": [
+            "A4"
+          ],
+          "changeAt": []
+        }
+      ]
+    },
+    {
+      "stations": [
+        "p05",
+        "y09"
+      ],
+      "names": [
+        "厦门火车站",
+        "会展中心"
+      ],
+      "balanced": [
+        {
+          "changes": 2,
+          "railKm": 10.1259,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.1259,
+          "lines": [
+            "A1",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p07",
+            "p30"
+          ]
+        },
+        {
+          "changes": 2,
+          "railKm": 10.1665,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.1665,
+          "lines": [
+            "A1",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p07",
+            "p30"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 3,
+          "railKm": 10.0041,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.0041,
+          "lines": [
+            "A1",
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p06n",
+            "p28",
+            "p30"
+          ]
+        },
+        {
+          "changes": 3,
+          "railKm": 10.0447,
+          "transferLowerBoundKm": 0,
+          "totalKm": 10.0447,
+          "lines": [
+            "A1",
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p06n",
+            "p28",
+            "p30"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 17.9675,
+          "transferLowerBoundKm": 0,
+          "totalKm": 17.9675,
+          "lines": [
+            "A1",
+            "A4"
+          ],
+          "changeAt": [
+            "p09"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 18.0081,
+          "transferLowerBoundKm": 0,
+          "totalKm": 18.0081,
+          "lines": [
+            "A1",
+            "A4"
+          ],
+          "changeAt": [
+            "p09"
+          ]
+        }
+      ]
+    },
+    {
+      "stations": [
+        "xi01",
+        "y09"
+      ],
+      "names": [
+        "鹭江轮渡",
+        "会展中心"
+      ],
+      "balanced": [
+        {
+          "changes": 2,
+          "railKm": 14.2145,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.2145,
+          "lines": [
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p28",
+            "p30"
+          ]
+        },
+        {
+          "changes": 2,
+          "railKm": 14.2551,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.2551,
+          "lines": [
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p28",
+            "p30"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 2,
+          "railKm": 14.2145,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.2145,
+          "lines": [
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p28",
+            "p30"
+          ]
+        },
+        {
+          "changes": 2,
+          "railKm": 14.2551,
+          "transferLowerBoundKm": 0,
+          "totalKm": 14.2551,
+          "lines": [
+            "A5",
+            "A2",
+            "A4"
+          ],
+          "changeAt": [
+            "p28",
+            "p30"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 20.0932,
+          "transferLowerBoundKm": 0,
+          "totalKm": 20.0932,
+          "lines": [
+            "A5",
+            "A4"
+          ],
+          "changeAt": [
+            "y03"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 20.1337,
+          "transferLowerBoundKm": 0,
+          "totalKm": 20.1337,
+          "lines": [
+            "A5",
+            "A4"
+          ],
+          "changeAt": [
+            "y03"
+          ]
+        }
+      ]
+    },
+    {
+      "stations": [
+        "p05",
+        "xap-xiangan-t1"
+      ],
+      "names": [
+        "厦门火车站",
+        "翔安机场T1"
+      ],
+      "balanced": [
+        {
+          "changes": 1,
+          "railKm": 39.8887,
+          "transferLowerBoundKm": 0,
+          "totalKm": 39.8887,
+          "lines": [
+            "A1",
+            "A2"
+          ],
+          "changeAt": [
+            "p07"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 39.8887,
+          "transferLowerBoundKm": 0,
+          "totalKm": 39.8887,
+          "lines": [
+            "A1",
+            "A2"
+          ],
+          "changeAt": [
+            "p07"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 3,
+          "railKm": 39.1512,
+          "transferLowerBoundKm": 0.3379,
+          "totalKm": 39.4891,
+          "lines": [
+            "A1",
+            "A5",
+            "A7",
+            "A2"
+          ],
+          "changeAt": [
+            "p06n",
+            "xi11",
+            "twe4"
+          ]
+        },
+        {
+          "changes": 3,
+          "railKm": 39.1512,
+          "transferLowerBoundKm": 0.3379,
+          "totalKm": 39.4891,
+          "lines": [
+            "A1",
+            "A5",
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p06n",
+            "xi11",
+            "twe4"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 39.8887,
+          "transferLowerBoundKm": 0,
+          "totalKm": 39.8887,
+          "lines": [
+            "A1",
+            "A2"
+          ],
+          "changeAt": [
+            "p07"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 39.8887,
+          "transferLowerBoundKm": 0,
+          "totalKm": 39.8887,
+          "lines": [
+            "A1",
+            "A2"
+          ],
+          "changeAt": [
+            "p07"
+          ]
+        }
+      ]
+    },
+    {
+      "stations": [
+        "y09",
+        "xap-xiangan-t1"
+      ],
+      "names": [
+        "会展中心",
+        "翔安机场T1"
+      ],
+      "balanced": [
+        {
+          "changes": 1,
+          "railKm": 37.2273,
+          "transferLowerBoundKm": 0,
+          "totalKm": 37.2273,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 33.0684,
+          "transferLowerBoundKm": 0,
+          "totalKm": 33.0684,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p32"
+          ]
+        }
+      ],
+      "distance": [
+        {
+          "changes": 1,
+          "railKm": 37.2273,
+          "transferLowerBoundKm": 0,
+          "totalKm": 37.2273,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 33.0684,
+          "transferLowerBoundKm": 0,
+          "totalKm": 33.0684,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p32"
+          ]
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 1,
+          "railKm": 37.2273,
+          "transferLowerBoundKm": 0,
+          "totalKm": 37.2273,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p30"
+          ]
+        },
+        {
+          "changes": 1,
+          "railKm": 33.0684,
+          "transferLowerBoundKm": 0,
+          "totalKm": 33.0684,
+          "lines": [
+            "A4",
+            "A2"
+          ],
+          "changeAt": [
+            "p32"
+          ]
+        }
+      ]
+    },
+    {
+      "stations": [
+        "p19",
+        "p32"
+      ],
+      "names": [
+        "温厝",
+        "软件园二期南门"
+      ],
+      "balanced": [
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        }
+      ],
+      "distance": [
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 21.8914,
+          "transferLowerBoundKm": 0,
+          "totalKm": 21.8914,
+          "lines": [
+            "A2"
+          ],
+          "changeAt": []
+        }
+      ]
+    },
+    {
+      "stations": [
+        "p32",
+        "km04"
+      ],
+      "names": [
+        "软件园二期南门",
+        "尚义机场"
+      ],
+      "balanced": [
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        }
+      ],
+      "distance": [
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        }
+      ],
+      "transfers": [
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        },
+        {
+          "changes": 0,
+          "railKm": 25.287,
+          "transferLowerBoundKm": 0,
+          "totalKm": 25.287,
+          "lines": [
+            "K1"
+          ],
+          "changeAt": []
+        }
+      ]
+    }
+  ]
+}

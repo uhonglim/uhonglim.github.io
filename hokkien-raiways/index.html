@@ -13,10 +13,10 @@
     />
     <title>轨道交通图 · HOKKIEN RAIWAYS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./map-engine.js" defer></script>
-    <script src="./route-planner.js" defer></script>
-    <script src="./ui.js" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=5b7c11623ef4" />
+    <script src="./map-engine.js?v=5b7c11623ef4" defer></script>
+    <script src="./route-planner.js?v=5b7c11623ef4" defer></script>
+    <script src="./ui.js?v=5b7c11623ef4" defer></script>
   </head>
   <body>
     <header class="mast">
@@ -71,6 +71,7 @@
           ></span
           ><select id="region-filter" aria-label="选择地区 / Select area">
             <option value="">全网</option>
+            <option value="干线铁路图">干线铁路图 · Regional rail map</option>
             <option value="厦门">厦门</option>
             <option value="厦门本岛">厦门本岛</option>
             <option value="漳州">漳州</option>
@@ -295,7 +296,7 @@
           rel="noopener"
           >OpenStreetMap</a
         >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
-          href="./assets/national-map.json"
+          href="./assets/national-map.json?v=5b7c11623ef4"
           >地图数据说明</a
         >。
       </p>
@@ -308,14 +309,14 @@
           >OpenStreetMap</a
         >, supplemented in some areas by Natural Earth. Sources for the terrain,
         water features and fictional boundary are listed in the
-        <a href="./assets/national-map.json">map data notes</a>.
+        <a href="./assets/national-map.json?v=5b7c11623ef4">map data notes</a>.
       </p>
       <p class="data-credit" lang="en">
         Contains modified Copernicus Sentinel-2 data (2025–2026)
       </p>
       <div class="info-actions">
         <a href="./research.html">线路研究 · Research</a
-        ><a href="./assets/network.json" download>线网数据 · Network data</a>
+        ><a href="./assets/network.json?v=5b7c11623ef4" download>线网数据 · Network data</a>
       </div>
     </dialog>
     <dialog id="trip" aria-labelledby="trip-title">
@@ -335,7 +336,7 @@
         </button>
       </div>
       <p class="trip-policy">
-        推荐路线兼顾距离和换乘。每次换乘按额外 <span data-transfer-penalty></span> km 比较，显示里程仅含乘车和已知站台间距。<br /><span
+        推荐路线兼顾距离和换乘。每次换乘按额外 <span data-transfer-penalty></span> km 比较，显示里程计入乘车及已绘换乘距离。<br /><span
           lang="en"
           >The recommended route weighs each transfer as an extra <span data-transfer-penalty></span> km. Displayed distances include the rail journey and mapped platform transfers only.</span
         >
@@ -403,7 +404,12 @@
               ></span
             ></label
           >
+          <label><input type="radio" name="preference" value="time" /><span class="ui-label">预计用时较短<span class="english-name" lang="en">Faster (estimated)</span></span></label>
         </fieldset>
+        <label id="trip-time-scenario" hidden>
+          <span class="ui-label">模拟出发时间<span class="english-name" lang="en">Modelled departure</span></span>
+          <select name="scenario"><option value="7">07:00</option><option value="12">12:00</option><option value="16">16:00</option><option value="18">18:00</option></select>
+        </label>
         <button type="submit" id="trip-find">
           <span class="ui-label"
             >查询乘车路径<span lang="en" class="english-name"
@@ -416,7 +422,7 @@
     </dialog>
     <noscript
       >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
-      <a href="./assets/network.json"
+      <a href="./assets/network.json?v=5b7c11623ef4"
         >下载线路数据 · Download network data</a
       ></noscript
     >

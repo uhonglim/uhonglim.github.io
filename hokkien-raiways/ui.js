@@ -11,6 +11,7 @@
   const mobile = window.matchMedia("(max-width:680px)");
 
   let network;
+  let networkRevision;
   let catalog = {};
   const stopKeys = new Map();
   const primaryStopKeys = new Map();
@@ -48,6 +49,7 @@
   let service = "";
   let lineAreas = new Map();
   const amoyIsland = "厦门本岛";
+  const regionalMap = "干线铁路图";
   let islandStops = new Set();
   function cleanArea(value) {
     return typeof value === "string" ? value.trim().replace(/[市县]$/, "") : "";
@@ -58,6 +60,7 @@
   }
   function lineInArea(line, area) {
     if (area === amoyIsland) return line.stations.some(id => islandStops.has(id));
+    if (area === regionalMap) return ["crossCity", "intercity"].includes(serviceOf(line));
     return !area || lineAreas.get(line.id).has(area);
   }
   const serviceNames = { urban: "市内铁路", crossCity: "跨城市域铁路", intercity: "城际铁路" };
@@ -107,6 +110,7 @@
   function areaEn(area) {
     if (!area) return "Entire network";
     if (area === amoyIsland) return "Amoy Island";
+    if (area === regionalMap) return "Regional rail map";
     return (
       catalog.regionDetails?.[area]?.en || catalog.regions?.[area] || ""
     );
@@ -227,9 +231,21 @@
     return "#" + type + (id === undefined ? "" : "/" + encodeURIComponent(id));
   }
 
+  function regionalFeature(type, id, kind) {
+    const lines = type === "line" ? [lineById.get(id)] : type === "station" ? serving.get(id) : [];
+    return lines?.some(line => line && lineInArea(line, regionalMap) && (!kind || kind === serviceOf(line)));
+  }
+
+  function featureHash(type, id) {
+    if (region === regionalMap && regionalFeature(type, id, service)) {
+      return directoryHash("map", region, service) + "/" + type + "/" + encodeURIComponent(id);
+    }
+    return hash(type, id);
+  }
+
   function routeLink(type, id, className) {
     const link = element("a", className);
-    link.href = hash(type, id);
+    link.href = featureHash(type, id);
     return link;
   }
 
@@ -253,6 +269,20 @@
     }
     if (type === "country" && parts.length === 1)
       return { type: "map", country: true };
+    if (type === "rail") {
+      const segments = parts.slice(1);
+      const scope = ["crossCity", "intercity"].includes(segments[0]) ? segments.shift() : "";
+      const [feature, featureId, detail] = segments;
+      const context = {region: regionalMap, service: scope};
+      if (!segments.length) return {type: "map", ...context};
+      if (feature === "stops" && segments.length === 1) return {type: "stops", ...context};
+      if (regionalFeature(feature, featureId, scope) &&
+          (segments.length === 2 || (feature === "station" && segments.length === 3 && detail === "transfer"))) {
+        return {type: feature, id: featureId, ...context, showTransfer: detail === "transfer" && stationRole(featureId) === "interchange"};
+      }
+      history.replaceState(history.state, "", directoryHash("map", regionalMap, scope));
+      return {type: "map", ...context};
+    }
     if (type === "island" && parts.length <= 3) {
       const stops = id === "stops";
       const scope = (stops ? kind : id) || "";
@@ -263,6 +293,11 @@
       const oldCrossCity = id === "跨城";
       const area = oldCrossCity || !id || id === "全网" ? "" : id === "金门" ? "泉州" : id;
       const selected = oldCrossCity && kind !== "intercity" ? "crossCity" : kind === "metropolitan" ? "urban" : kind;
+      if (area === regionalMap) {
+        const scope = ["crossCity", "intercity"].includes(selected) ? selected : "";
+        history.replaceState(history.state, "", directoryHash(type, area, scope));
+        return {type: type === "stops" ? "stops" : "map", region: area, service: scope};
+      }
       if (regions.includes(area) && (!selected || Object.hasOwn(serviceNames, selected))) {
         if (oldCrossCity || id === "金门" || kind !== selected)
           history.replaceState(history.state, "", directoryHash(type, area, selected));
@@ -273,7 +308,7 @@
       const line = lineById.get(id);
       const servedCities = [...lineAreas.get(id)];
       return {type, id,
-        region: region && lineInArea(line, region) ? region : servedCities.length === 1 ? servedCities[0] : "",
+        region: region && region !== regionalMap && lineInArea(line, region) ? region : servedCities.length === 1 ? servedCities[0] : "",
         service: serviceOf(line) === service ? service : "",
       };
     }
@@ -290,6 +325,8 @@
   }
 
   function directoryHash(type, area, kind) {
+    if (area === regionalMap)
+      return "#rail" + (kind ? "/" + kind : "") + (type === "stops" ? "/stops" : "");
     if (area === amoyIsland)
       return "#island" + (type === "stops" ? "/stops" : "") + (kind ? "/" + kind : "");
     if (!area && !kind) return hash(type === "stops" ? "stops" : "map");
@@ -300,7 +337,7 @@
   }
 
   function navigate(type, id) {
-    navigateHash(hash(type, id));
+    navigateHash(featureHash(type, id));
   }
   function navigateHash(next) {
     if (location.hash === next) applyLocation(true);
@@ -429,7 +466,7 @@
       ? orderedStops
       : orderedStops.filter(
           (id) =>
-            (!region || (region === amoyIsland ? islandStops.has(id) : stationArea(id) === region)) &&
+            (!region || region === regionalMap || (region === amoyIsland ? islandStops.has(id) : stationArea(id) === region)) &&
             serving.get(id).some(matchesFilters),
         );
   }
@@ -466,7 +503,8 @@
     // orderedStops already uses Chinese name order, which resolves equal line counts.
     const hubs = visibleStops()
       .filter((id) => stationRole(id) === "interchange")
-      .sort((a, b) => serving.get(b).length - serving.get(a).length)
+      .sort((a, b) => (region === regionalMap ? serving.get(b).filter(matchesFilters).length - serving.get(a).filter(matchesFilters).length : 0) ||
+        serving.get(b).length - serving.get(a).length)
       .slice(0, 4);
     if (hubs.length) {
       const group = element("section", "transfer-hubs");
@@ -497,6 +535,10 @@
   }
 
   function detailBack(type, label) {
+    if (region === regionalMap) {
+      type = "map";
+      label = dual(regionalMap, areaEn(regionalMap));
+    }
     const back = element("a", "back");
     back.href = directoryHash(type, region, service);
     back.append(element("span", "back-arrow", "←"), labelPair(label));
@@ -778,7 +820,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json?v=5b7c11623ef4").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1105,6 +1147,7 @@
     } else {
       fragment.append(routeDirectory());
       if (region === amoyIsland) heading = "厦门本岛 · Amoy Island";
+      if (region === regionalMap) heading = dual(regionalMap, areaEn(region));
       const total = families(visibleLines()).size;
       count = dual(total + " 条线路", quantity(total, "line"));
     }
@@ -1124,13 +1167,11 @@
         : view.type === "station"
           ? dual(network.stations[view.id].name, stationEn(view.id))
           : heading;
-    const handleText = query
-      ? "搜索结果 · Results"
-      : view.type === "map"
-        ? region
-          ? dual(region + "线路与车站", areaEn(region) + " directory")
-          : "浏览线路与车站 · Directory"
-        : mobileTitle;
+    let handleText = mobileTitle;
+    if (query) handleText = "搜索结果 · Results";
+    else if (view.type === "map" && region !== regionalMap) {
+      handleText = region ? dual(region + "线路与车站", areaEn(region) + " directory") : "浏览线路与车站 · Directory";
+    }
     const selectedRecord = view.type === "station"
       ? catalog.stations?.[view.id]
       : catalog.lines?.[view.id];
@@ -1165,6 +1206,8 @@
     region = view.region || "";
     service = view.service || "";
     byId("region-filter").value = region;
+    const urbanOption = byId("service-filter").querySelector('[value="urban"]');
+    urbanOption.disabled = urbanOption.hidden = region === regionalMap;
     byId("service-filter").value = service;
     byId("area-readout").replaceChildren(
       pair("span", "", region || "全网", areaEn(region),
@@ -1229,7 +1272,7 @@
     if (mobile.matches && openSheet) {
       if (view.country) setSheet(false);
       else if (view.type !== "map") setSheet(true);
-      else if (region === amoyIsland) setSheet(false);
+      else if (region === amoyIsland || region === regionalMap) setSheet(false);
       else if (!region) setSheet(true);
     }
     renderPanel();
@@ -1239,12 +1282,13 @@
       map.refresh();
       const ids =
         region || service ? visibleLines().map((line) => line.id) : null;
+      const mode = region === regionalMap ? "rail" : region === amoyIsland ? "island" : "";
       if (view.type === "line") {
-        map.selectServices?.(ids, false);
+        map.selectServices?.(ids, false, null, mode === "rail" ? mode : "");
         map.selectStation(null, false);
         map.selectLine(view.id, true);
       } else if (view.type === "station") {
-        map.selectServices?.(ids, false);
+        map.selectServices?.(ids, false, null, mode === "rail" ? mode : "");
         map.selectLine(null, false);
         map.selectStation(view.id, true);
       } else if (view.country && map.fitCountry) {
@@ -1253,8 +1297,8 @@
         map.selectServices(
           ids,
           true,
-          region && region !== amoyIsland ? visibleStops() : null,
-          region === amoyIsland,
+          region && !mode ? visibleStops() : null,
+          mode,
         );
       } else {
         map.reset();
@@ -1263,7 +1307,7 @@
   }
 
   function selectRegion(value) {
-    navigateHash(directoryHash(view.type, value, service));
+    navigateHash(value === regionalMap ? "#rail" : directoryHash(view.type, value, service));
   }
   byId("service-filter").addEventListener("change", (event) =>
     navigateHash(directoryHash(view.type, region, event.target.value)),
@@ -1322,6 +1366,7 @@
     balanced: ["推荐路线", "Recommended"],
     distance: ["距离最短", "Shortest distance"],
     transfers: ["换乘最少", "Fewest transfers"],
+    time: ["预计用时较短", "Faster (estimated)"],
   };
   if (window.MetroPlanner)
     for (const label of trip.querySelectorAll("[data-transfer-penalty]"))
@@ -1329,6 +1374,13 @@
   const stationLabels = new Map();
   const stationInputs = new Map();
   let planner;
+  let timingRequest;
+  let journeyRequest = 0;
+
+  function showTripPreference(value) {
+    byId("trip-form").elements.preference.value = value;
+    byId("trip-time-scenario").hidden = value !== "time";
+  }
 
   function prepareTrip() {
     const options = document.createDocumentFragment();
@@ -1447,6 +1499,7 @@
   function openLinkedTrip() {
     const [page, from, to, preference, ...extra] = location.hash.slice(1).split("/");
     if (page !== "trip") return false;
+    journeyRequest++;
     openTrip();
     if (!from && to === undefined) return true;
     let start, end;
@@ -1456,11 +1509,14 @@
     } catch { /* Invalid or outdated station links can still be edited in the form. */ }
     tripFrom.value = start || "";
     tripTo.value = end || "";
-    if (!start || !end || extra.length || (preference && !Object.hasOwn(tripPreferences, preference))) {
+    const hour = extra[0] || "7";
+    const validTime = preference === "time" && extra.length === 1 && ["7","12","16","18"].includes(hour);
+    if (!start || !end || (extra.length && !validTime) || (preference && !Object.hasOwn(tripPreferences, preference))) {
       tripMessage("这个行程链接不完整，请重新选择车站或路径偏好。 This journey link is invalid. Choose stations and a route preference.");
       return true;
     }
-    byId("trip-form").elements.preference.value = preference || "balanced";
+    showTripPreference(preference || "balanced");
+    byId("trip-form").elements.scenario.value = hour;
     byId("trip-form").requestSubmit();
     return true;
   }
@@ -1515,10 +1571,11 @@
       distance.append(cell);
     }
     const walkKm = route.walkKm || 0;
+    const designedPassage = route.walkBasis === "includes-designed-passage";
     metric("车内里程", "Rail distance", route.km.toFixed(2) + " km");
     metric(
-      route.transfers.length ? "站台直线距离下限¹" : "站台换乘距离",
-      route.transfers.length
+      designedPassage ? "换乘通行距离（含设计值）¹" : route.transfers.length ? "站台直线距离下限¹" : "站台换乘距离",
+      designedPassage ? "Interchange distance (includes design lengths)¹" : route.transfers.length
         ? "Straight-line platform distance (lower bound)¹"
         : "Platform-transfer distance",
       route.transfers.length && walkKm === 0
@@ -1577,6 +1634,17 @@
           " km",
       );
       item.append(heading, direction, board, detail);
+      const timed = route.preference === "time" && route.timing?.legs[i];
+      if (timed) {
+        const mins = Math.round(timed.wait * 10) / 10;
+        const clock = t => String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+        const sample = timed.train && timed.train + " " + clock(timed.departure) + "–" + clock(timed.arrival);
+        const zh = timed.train ? "样本班次 " + sample + " · 候车 " + mins + " 分钟"
+          : "规划班距 " + timed.headway + " 分钟 · 平均候车 " + mins + " 分钟";
+        const en = timed.train ? "Sample train " + sample + " · " + mins + " min wait"
+          : timed.headway + " min planned headway · " + mins + " min average wait";
+        item.append(pair("p", "trip-leg-detail", zh, en));
+      }
       const branchNote = branchGuidance(line);
       if (branchNote && leg.stops.includes(line.familyJunctionStation)) {
         item.append(element("p", "trip-leg-detail", branchNote));
@@ -1599,7 +1667,10 @@
         const interchange = element("p", "trip-transfer");
         interchange.append("换乘 · Change at ", tripStationLink(leg.to));
         const walk = route.transferWalks?.[i];
-        if (walk?.km > 0)
+        if (walk?.basis === "conceptual-passage")
+          interchange.append(" · 拟建通道水平长度 / Proposed horizontal passage " + Math.round(walk.passageKm*1000) +
+            " m · 站台直线间距 / Direct platform separation " + Math.round(walk.horizontalKm*1000) + " m");
+        else if (walk?.km > 0)
           interchange.append(
             " · 站台直线间距约 / platform separation ≈ " +
               Math.round(walk.km * 1000) +
@@ -1623,11 +1694,32 @@
       list.append(item);
     }
     tripResult.replaceChildren(summary, distance);
+    if (route.preference === "time" && route.timing) {
+      const t = route.timing;
+      const min = value => String(Math.round(value*10)/10);
+      tripResult.append(pair("h4", "trip-estimate", "预计约 " + Math.round(t.minutes) + " 分钟",
+        "About " + Math.round(t.minutes) + " minutes"));
+      tripResult.append(pair("p", "trip-leg-detail",
+        "运行 " + min(t.run) + " · 中途停站 " + min(t.dwell) + " · 候车 " + min(t.wait) + " · 换乘通行 " + min(t.walk) + " 分钟",
+        "Running " + min(t.run) + " · Dwell " + min(t.dwell) + " · Waiting " + min(t.wait) + " · Interchange " + min(t.walk) + " min"));
+      const used = new Set(route.legs.map(leg => leg.lineId));
+      const notes = [];
+      if ([...used].some(code => code !== "I2" && code !== "I4"))
+        notes.push(["固定班距线路按规划高峰班距的一半估算每次候车。",
+          "Regular services use half the planned peak headway at each boarding."]);
+      if (used.has("I4")) notes.push(["I4 在07时、18时按30分钟班距，12时、16时按60分钟班距，平均候车分别为15或30分钟。班次须落实干线时隙。",
+        "I4 assumes 30-minute intervals at 07:00 and 18:00 and 60-minute intervals at noon and 16:00, averaging 15 or 30 minutes of waiting. Train paths need to be secured."]);
+      if (used.has("I2")) notes.push(["I2 按 " + t.date + " 当日逐班到发时刻计算候车。",
+        "I2 waits follow individual train times in the " + t.date + " sample timetable."]);
+      if (route.transferCount) notes.push(["换乘通行含步行和换层余量。", "Interchange time allows for walking and changing levels."]);
+      tripResult.append(pair("p", "trip-caveat", notes.map(n=>n[0]).join(""), notes.map(n=>n[1]).join(" ")));
+    }
     const displayed = [route];
     for (const [preference, alternative] of Object.entries(routes)) {
       if (!alternative || displayed.some(other =>
         other.transferCount === alternative.transferCount &&
-        Math.abs(other.totalKm - alternative.totalKm) < 0.005)) continue;
+        Math.abs(other.totalKm - alternative.totalKm) < 0.005 &&
+        Math.abs((other.timing?.minutes || 0) - (alternative.timing?.minutes || 0)) < 0.1)) continue;
       displayed.push(alternative);
       const [zh, en] = tripPreferences[preference];
       const km = (Math.round(alternative.totalKm * 100) - Math.round(route.totalKm * 100)) / 100;
@@ -1639,11 +1731,15 @@
       const changesZh = changes ? (changes < 0 ? "少换 " : "多换 ") + transferDelta + " 次" : "换乘相同";
       const changesEn = changes ? transferDelta + (changes < 0 ? " fewer" : " more") +
         (transferDelta === 1 ? " transfer" : " transfers") : "same transfers";
+      const timeZh = alternative.timing ? "约 " + Math.round(alternative.timing.minutes) + " 分钟" :
+        route.timing ? "该时段当日无班次" : "";
+      const timeEn = alternative.timing ? "about " + Math.round(alternative.timing.minutes) + " min" :
+        route.timing ? "no same-day service" : "";
       const comparison = pair("button", "trip-alternative",
-        [zh, kmZh, changesZh].join(" · "), [en, kmEn, changesEn].join(" · "));
+        [zh, kmZh, changesZh, timeZh].filter(Boolean).join(" · "), [en, kmEn, changesEn, timeEn].filter(Boolean).join(" · "));
       comparison.type = "button";
       comparison.addEventListener("click", () => {
-        byId("trip-form").elements.preference.value = preference;
+        showTripPreference(preference);
         renderTrip(alternative, routes);
         tripResult.querySelector(".trip-summary").focus({ preventScroll: true });
       });
@@ -1655,13 +1751,16 @@
         element(
           "p",
           "trip-caveat",
-          "¹ 站台距离取直线下限，有设计站层数据时计入高差。站内通道未测，实际步行可能更长。 Platform separation is a straight-line lower bound, including the designed level difference where available. Walking routes are unmeasured and may be longer.",
+          designedPassage ?
+            "¹ 拟建通道按设计水平长度计，上下楼距离待核。其他换乘采用站台直线距离下限。 Proposed passages use design horizontal lengths. Vertical travel awaits verification. Other transfers use straight-line platform separation." :
+            "¹ 站台距离取直线下限，有设计站层数据时计入高差。站内通道未测，实际步行可能更长。 Platform separation is a straight-line lower bound, including the designed level difference where available. Walking routes are unmeasured and may be longer.",
         ),
       );
     tripResult.append(list);
     const permalink = element("a", "trip-permalink");
     const ends = [route.legs[0].from, route.legs.at(-1).to].map(encodeURIComponent);
     permalink.href = "#trip/" + ends.join("/") + (route.preference === "balanced" ? "" : "/" + route.preference);
+    if (route.preference === "time" && route.timing.start !== 420) permalink.href += "/" + (route.timing.start / 60);
     permalink.append(labelPair("此行程链接 · Journey permalink"));
     tripResult.append(permalink);
     if (location.hash.startsWith("#trip/"))
@@ -1679,6 +1778,7 @@
   byId("nav-trip").addEventListener("click", () => openTrip());
   byId("trip-close").addEventListener("click", () => trip.close());
   trip.addEventListener("close", () => {
+    journeyRequest++;
     if (location.hash === "#trip" || location.hash.startsWith("#trip/"))
       history.replaceState(
         history.state,
@@ -1711,21 +1811,23 @@
     }
   });
   byId("trip-swap").addEventListener("click", () => {
+    journeyRequest++;
     [tripFrom.value, tripTo.value] = [tripTo.value, tripFrom.value];
     tripResult.replaceChildren();
   });
   byId("trip-form").addEventListener("input", (event) => {
-    if (event.target.name !== "preference") tripResult.replaceChildren();
+    journeyRequest++;
+    if (!["preference","scenario"].includes(event.target.name)) tripResult.replaceChildren();
   });
   byId("trip-form").addEventListener("change", (event) => {
-    if (
-      event.target.name === "preference" &&
-      tripResult.querySelector(".trip-legs")
-    )
-      event.currentTarget.requestSubmit();
+    if (!["preference","scenario"].includes(event.target.name)) return;
+    showTripPreference(event.currentTarget.elements.preference.value);
+    if (tripFrom.value && tripTo.value && tripResult.childElementCount) event.currentTarget.requestSubmit();
   });
-  byId("trip-form").addEventListener("submit", (event) => {
+  byId("trip-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const request = ++journeyRequest;
+    const form = event.currentTarget;
     if (!network || !window.MetroPlanner) {
       tripMessage("线网数据载入中。 The network is loading.");
       return;
@@ -1746,9 +1848,38 @@
       return;
     }
     planner ||= window.MetroPlanner.create(network);
-    const routes = Object.fromEntries(Object.keys(tripPreferences).map(preference =>
+    const routes = Object.fromEntries(["balanced","distance","transfers"].map(preference =>
       [preference, planner.find(from.id, to.id, preference)]));
-    const route = routes[event.currentTarget.elements.preference.value || "balanced"];
+    const preference = form.elements.preference.value || "balanced";
+    if (preference === "time") {
+      const hour = Number(form.elements.scenario.value);
+      tripMessage("正在计算预计用时。 Estimating journey time…");
+      try {
+        timingRequest ||= networkRevision.then(async revision => {
+          const modelUrl = new URL("./assets/journey-times.json?v=5b7c11623ef4", document.baseURI);
+          if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
+          const study = await loadJson(modelUrl.href);
+          if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
+          return window.MetroTimes.create(network, study, planner);
+        }).catch(error => { timingRequest = null; throw error; });
+        const timed = await timingRequest;
+        if (journeyRequest !== request) return;
+        routes.time = timed.find(from.id, to.id, hour * 60);
+        for (const route of [routes.balanced, routes.distance, routes.transfers])
+          if (route) route.timing = timed.estimate(route, hour * 60);
+      } catch {
+        if (journeyRequest === request)
+          tripMessage("时分模型暂未载入，请重试或选择距离偏好。 Time estimates are unavailable. Retry or choose a distance preference.");
+        return;
+      }
+      if (!routes.time) {
+        if (location.hash.startsWith("#trip/"))
+          history.replaceState(history.state, "", "#trip/" + [from.id,to.id,"time",hour].map(encodeURIComponent).join("/"));
+        tripMessage("按所选出发时间与样本日班次，当日没有可用行程。 No same-day journey is available for this departure in the sample timetable.");
+        return;
+      }
+    }
+    const route = routes[preference];
     if (route) renderTrip(route, routes);
     else
       tripMessage(
@@ -1855,6 +1986,12 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
+    if (path === "./assets/network.json?v=5b7c11623ef4") {
+      const bytes = await response.arrayBuffer();
+      networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
+        Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
     return response.json();
   }
 
@@ -1865,8 +2002,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json"),
-        loadJson("./assets/names.json").catch(() => ({})),
+        loadJson("./assets/network.json?v=5b7c11623ef4"),
+        loadJson("./assets/names.json?v=5b7c11623ef4").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);

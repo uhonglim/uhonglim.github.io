@@ -86,14 +86,14 @@ window.MetroMap = (() => {
     const entryView=window.location.hash;
     const routes=network.lines;
     const lineById=new Map(routes.map(l=>[l.id,l]));
-    const stops=new Map(Object.entries(network.stations).map(([id,s])=>[id,{...s,id,...project(s.lon,s.lat),lines:[],endpoint:false}]));
+    const stops=new Map(Object.entries(network.stations).map(([id,s])=>[id,{...s,id,...project(s.lon,s.lat),lines:[],endpoint:false,terminalLines:[]}]));
     const islandStops=new Set([...stops.values()].filter(onAmoyIsland).map(stop=>stop.id));
     const islandBounds=bounds(islandCoast.map(([lon,lat])=>project(lon,lat)));
     const routeBounds=new Map();
     for(const l of routes) {
       l.stations.forEach((id,i)=>{
         const p=stops.get(id);p.lines.push(l.id);
-        if(i===0||i===l.stations.length-1) p.endpoint=true;
+        if(i===0||i===l.stations.length-1) {p.endpoint=true;p.terminalLines.push(l.id);}
       });
       const points=l.segments.flat().map(([x,y])=>project(x,y)).concat(l.stations.map(id=>stops.get(id)));
       if(points.length) routeBounds.set(l.id,bounds(points));
@@ -261,6 +261,20 @@ window.MetroMap = (() => {
       }
     }
     const badgeLayer=element('g',{'pointer-events':'none','aria-hidden':'true','font-family':'Arial,Helvetica,sans-serif','font-weight':700,'font-size':10.5},svg);
+    const railCodes=new Map();
+    function regionalCode(line) {
+      if (railCodes.has(line.id)) return railCodes.get(line.id);
+      const node=element('g',{'data-rail-code':line.id,'pointer-events':'all',cursor:'pointer'},badgeLayer);
+      element('rect',{x:-11,y:-7.5,width:22,height:15,rx:3,fill:'#1c2022',stroke:lineColor(line),'stroke-width':1.8},node);
+      textNode(node,line.id,{y:3.5,'text-anchor':'middle',fill:'#fff'});
+      const path=tracks.get(line.id).paint;
+      const length=path.getTotalLength();
+      const positions=Array.from({length:31},(_,i)=>(i+0.5)/31)
+        .sort((a,b)=>Math.abs(a-.5)-Math.abs(b-.5)).map(t=>path.getPointAtLength(t*length));
+      const badge={node,positions};
+      railCodes.set(line.id,badge);
+      return badge;
+    }
     const badges=new Map(),sharedSpans=[];
     for(const peers of spansByEnds.values()) for(const span of peers) {
       if(span.brands.size<2)continue;
@@ -300,7 +314,7 @@ window.MetroMap = (() => {
     const scalePanel=element('rect',{y:-18,height:24,rx:2,fill:'#111517','fill-opacity':.7},bar);
     const scaleLine=element('path',{fill:'none',stroke:'#e8ebe7','stroke-width':1.5},bar);
     const scaleText=textNode(bar,'',{'font-size':10,fill:'#f4f4f1','text-anchor':'middle'});
-    const state={width:0,height:0,scale:1,maxScale:8,minScale:.18,cx:0,cy:0,home:1,country:false,island:false,services:null,serviceBounds:null,focusStop:null,region:null,line:null,station:null,labels:'auto',fit:true};
+    const state={width:0,height:0,scale:1,maxScale:8,minScale:.18,cx:0,cy:0,home:1,country:false,island:false,rail:false,services:null,serviceBounds:null,focusStop:null,region:null,line:null,station:null,labels:'auto',fit:true};
     let pending=0;
     const ctx=document.createElement('canvas').getContext('2d');
     const labelWidths=new Map();
@@ -381,18 +395,20 @@ window.MetroMap = (() => {
       }
       schedule();
     }
-    function planFit(rect,minSpan=90) {
+    const controls=container.parentElement.querySelector('.map-controls');
+    function planFit(rect,minSpan=90,reservedRight=0) {
       const narrow=state.width<550;
       const preferredX = Math.min(state.width * .11, narrow ? 30 : 68);
       const minCoverScale = Math.max(state.width / world.width, state.height / world.height);
       const spareX = (state.width - minCoverScale * (rect.x1 - rect.x0)) / 2;
       const px = narrow ? clamp(spareX, 10, preferredX) : preferredX;
       const py = Math.min(state.height * .105, narrow ? 30 : 54);
-      return Math.min((state.width-2*px)/Math.max(minSpan,rect.x1-rect.x0),(state.height-2*py)/Math.max(minSpan,rect.y1-rect.y0));
+      return Math.min((state.width-2*px-reservedRight)/Math.max(minSpan,rect.x1-rect.x0),(state.height-2*py)/Math.max(minSpan,rect.y1-rect.y0));
     }
-    function fitRect(rect,minSpan) {
+    function fitRect(rect,minSpan,reservedRight=0) {
       state.cx=(rect.x0+rect.x1)/2;state.cy=(rect.y0+rect.y1)/2;
-      state.scale=clamp(planFit(rect,minSpan),state.minScale,state.maxScale);
+      state.scale=clamp(planFit(rect,minSpan,reservedRight),state.minScale,state.maxScale);
+      state.cx+=reservedRight/(2*state.scale);
     }
     const maxZoom=()=>Math.max(state.home*17,accessLayers.has(state.station)?16:5.5);
     function fitSelection() {
@@ -408,7 +424,9 @@ window.MetroMap = (() => {
       } else {
         const rect=state.line?routeBounds.get(state.line):state.region?regionBounds.get(state.region):
           state.serviceBounds||(state.country&&countryRect)||whole;
-        fitRect(rect);
+        const reservedRight=state.rail && state.width<550 && controls
+          ? Math.max(0,container.getBoundingClientRect().right-controls.getBoundingClientRect().left+5) : 0;
+        fitRect(rect,undefined,reservedRight);
         if(state.country&&countryRect) {
           // Use available imagery to fill the screen when it can still show the full border.
           const cover=Math.max(state.width/world.width,state.height/world.height);
@@ -475,7 +493,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=5b7c11623ef4').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -548,7 +566,7 @@ window.MetroMap = (() => {
       for(const l of routes) {
         const t=tracks.get(l.id),focus=!!active?.has(l.id),mute=!!active&&!focus;
         const allowed=!services||services.has(l.id);
-        set(t.group,'display',emptySelection||(state.island&&!allowed)?'none':'inline');
+        set(t.group,'display',emptySelection||((state.island||state.rail)&&!allowed)?'none':'inline');
         set(t.hit,'pointer-events',allowed?'stroke':'none');
         set(t.group,'opacity',!allowed?.08:mute?.17:1);
         set(t.paint,'stroke-width',farRail?(focus?2.7:1.7):focus?5:3.7);
@@ -582,34 +600,38 @@ window.MetroMap = (() => {
       }
       for(const s of stops.values()) {
         const n=stopNodes.get(s.id),p=toScreen(s);
-        const islandVisible=!state.island||(islandStops.has(s.id)&&s.lines.some(id=>!services||services.has(id)));
-        const visible=islandVisible && !emptySelection && (!farRail||s.overviewInterchange||state.station===s.id) && p.x>=-15 && p.x<=state.width+15 && p.y>=-15 && p.y<=state.height+15;
+        const allowed=!services || s.lines.some(id=>services.has(id));
+        const endpoint=state.rail ? s.terminalLines.some(id=>services?.has(id)) : s.endpoint;
+        const selected=state.station===s.id;
+        const railKey=endpoint||s.interchange;
+        const railDetail=state.line ? s.lines.includes(state.line) : selected||railKey||state.labels==='all';
+        const inScope=state.rail ? allowed&&railDetail : !state.island||(islandStops.has(s.id)&&allowed);
+        const visible=inScope && !emptySelection && (state.rail||!farRail||s.overviewInterchange||selected) && p.x>=-15 && p.x<=state.width+15 && p.y>=-15 && p.y<=state.height+15;
         set(n.g,'display',visible?'inline':'none');set(n.caption.node,'display','none');
         if(!visible)continue;
-        const allowed=!services || s.lines.some(id=>services.has(id));
         set(n.g,'pointer-events',allowed?'auto':'none');
         set(n.hit,'pointer-events',allowed?'all':'none');
-        const selected=state.station===s.id;
         const focused=!!active&&s.lines.some(l=>active.has(l));
         const muted=!!active&&!focused;
         const transfer=s.interchange;
-        const r=selected?8:farRail?2.4:transfer?(ratio>2?5.6:4.4):s.endpoint?3.7:(ratio>2||focused?3.1:2.15);
-        if(state.scale>=.85)stationBoxes.push([p.x-r-2,p.y-r-2,p.x+r+2,p.y+r+2]);
+        const r=selected?8:farRail?(state.rail&&transfer?3.8:2.4):transfer?(ratio>2?5.6:4.4):endpoint?3.7:(ratio>2||focused?3.1:2.15);
+        if(state.rail||state.scale>=.85)stationBoxes.push([p.x-r-2,p.y-r-2,p.x+r+2,p.y+r+2]);
         set(n.g,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');set(n.g,'opacity',!allowed?.1:muted?.23:1);
-        set(n.disc,'r',r);set(n.disc,'stroke',selected||transfer||s.endpoint?'#fafbf7':lineColor(lineById.get(s.lines[0])));
+        const symbolLine=state.rail ? state.line||s.lines.find(id=>services?.has(id)) : s.lines[0];
+        set(n.disc,'r',r);set(n.disc,'stroke',selected||transfer||endpoint?'#fafbf7':lineColor(lineById.get(symbolLine)));
         set(n.disc,'stroke-width',selected?2.7:transfer?1.9:1.35);
-        set(n.disc,'fill',selected?'#f2f4ef':transfer?'#292d2f':s.endpoint?lineColor(lineById.get(s.lines[0])):'#272b2e');
+        set(n.disc,'fill',selected?'#f2f4ef':transfer?'#292d2f':endpoint?lineColor(lineById.get(symbolLine)):'#272b2e');
         set(n.center,'r',selected?3.5:transfer?1.65:0);set(n.center,'fill',selected?'#22282a':'#f4f5f2');
-        const showStation = !farRail && (islandOverview ? transfer || s.endpoint || s.name.includes('机场') :
-          compactOverview ? s.overviewInterchange : focused || transfer || s.endpoint || ratio >= 1.6);
+        const showStation = state.rail ? railDetail : !farRail && (islandOverview ? transfer || endpoint || s.name.includes('机场') :
+          compactOverview ? s.overviewInterchange : focused || transfer || endpoint || ratio >= 1.6);
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
-          labels.push({s,n,p,r,score:selected?100:focused&&transfer?85:transfer?70:focused?60:s.endpoint?50:10});
+          const regionalHub=state.rail&&transfer&&s.lines.filter(id=>services?.has(id)).length>1;
+          labels.push({s,n,p,r,score:selected?100:regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10});
         }
       }
       const used=[];
       const hits=(a,b)=>a[2]>b[0]&&a[0]<b[2]&&a[3]>b[1]&&a[1]<b[3];
       const inside=box=>box[0]>=2&&box[2]<=state.width-2&&box[1]>=2&&box[3]<=state.height-2;
-      const controls=container.querySelector('.map-controls');
       if(controls){
         const a=controls.getBoundingClientRect(),b=container.getBoundingClientRect();
         used.push([a.left-b.left-3,a.top-b.top-3,a.right-b.left+3,a.bottom-b.top+3]);
@@ -653,6 +675,19 @@ window.MetroMap = (() => {
         }
         if(!choice)continue;
         used.push(choice[2]);placeLabel(n.caption,choice[0],choice[1],m);
+      }
+      for(const badge of railCodes.values())set(badge.node,'display','none');
+      if(state.rail&&!state.station&&!state.line&&state.labels!=='none') {
+        for(const id of services) {
+          const badge=regionalCode(lineById.get(id));
+          set(badge.node,'display','none');
+          for(const location of badge.positions) {
+            const p=toScreen(location), box=[p.x-13,p.y-9,p.x+13,p.y+9];
+            if(!inside(box)||used.some(b=>hits(b,box))||stationBoxes.some(b=>hits(b,box)))continue;
+            set(badge.node,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
+            set(badge.node,'display','inline');used.push(box);break;
+          }
+        }
       }
       for(const a of visibleNames){
         const p=toScreen(a.pos),reserved=reservedCities.includes(a),rect=areaBox(a,p);
@@ -720,7 +755,7 @@ window.MetroMap = (() => {
       if(e.button!==0)return;
       const p=local(e);pointers.set(e.pointerId,p);svg.setPointerCapture(e.pointerId);svg.focus({preventScroll:true});
       if(pointers.size===1){
-        pinched=false;gesture={origin:p,start:p,target:e.target.closest('[data-map-station],[data-map-platform],[data-map-line]'),drag:false};svg.style.cursor='grabbing';
+        pinched=false;gesture={origin:p,start:p,target:e.target.closest('[data-map-station],[data-map-platform],[data-map-line],[data-rail-code]'),drag:false};svg.style.cursor='grabbing';
       }else if(pointers.size===2){pinched=true;gesture=null;}
     });
     svg.addEventListener('pointermove',e=>{
@@ -737,7 +772,7 @@ window.MetroMap = (() => {
       if(!pointers.size){
         svg.style.cursor='grab';
         if(!cancel&&!pinched&&gesture&&!gesture.drag&&gesture.target){
-          const s=gesture.target.getAttribute('data-map-station')||gesture.target.getAttribute('data-map-platform'),l=gesture.target.getAttribute('data-map-line');
+          const s=gesture.target.getAttribute('data-map-station')||gesture.target.getAttribute('data-map-platform'),l=gesture.target.getAttribute('data-map-line')||gesture.target.getAttribute('data-rail-code');
           if(s)callbacks.onStation?.(s);else if(l)callbacks.onLine?.(l);
         }
         gesture=null;pinched=false;
@@ -755,6 +790,7 @@ window.MetroMap = (() => {
     const resize=new ResizeObserver(refresh);resize.observe(container);refresh();container.dataset.mapReady='true';
     function clearServices() {
       state.island=false;
+      state.rail=false;
       state.services=null;
       state.serviceBounds=null;
       state.focusStop=null;
@@ -768,7 +804,7 @@ window.MetroMap = (() => {
         if(countryRect){fitSelection();schedule();return Promise.resolve(true);}
         return loadNational();
       },
-      selectServices(lineIds,fit=true,focusStationIds=null,island=false) {
+      selectServices(lineIds,fit=true,focusStationIds=null,mode="") {
         state.country=false;
         clearServices();
         const chosen=Array.isArray(lineIds)?new Set(lineIds.filter(id=>lineById.has(id))):null;
@@ -782,7 +818,8 @@ window.MetroMap = (() => {
           if(localStops.length===1) state.focusStop=localStops[0].id;
           else if(localStops.length>1) state.serviceBounds=bounds(localStops);
         }
-        if(island) {
+        state.rail=mode==="rail";
+        if(mode==="island" || mode===true) {
           state.island=true;
           state.focusStop=null;
           state.serviceBounds=islandBounds;

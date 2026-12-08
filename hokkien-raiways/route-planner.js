@@ -157,7 +157,9 @@ window.MetroPlanner = (() => {
       else path.push({ from: prev, to: state, edge });
     }
     if (!backward) path.reverse();
-
+    return describePath(path, preference);
+  }
+  function describePath(path, preference) {
     const legs = [];
     const transferWalks = [];
     let approximate = false;
@@ -170,8 +172,9 @@ window.MetroPlanner = (() => {
           toLineId: to.lineId,
           km: edge.km,
           horizontalKm: edge.horizontalKm,
+          passageKm: edge.passageKm,
           levelDifferenceM: edge.levelDifferenceM,
-          basis: edge.levelDifferenceM !== null ? "platform-spatial-lower-bound" :
+          basis: edge.passageKm != null ? "conceptual-passage" : edge.levelDifferenceM !== null ? "platform-spatial-lower-bound" :
             edge.km > 0 ? "platform-straight-line" : "unmapped",
         });
         continue;
@@ -197,7 +200,8 @@ window.MetroPlanner = (() => {
       transferCount: transferWalks.length,
       stopCount,
       km, walkKm, totalKm: km + walkKm,
-      walkBasis: transferWalks.some(walk => walk.levelDifferenceM !== null) ? "platform-spatial-lower-bound" :
+      walkBasis: transferWalks.some(walk => walk.passageKm != null) ? "includes-designed-passage" :
+        transferWalks.some(walk => walk.levelDifferenceM !== null) ? "platform-spatial-lower-bound" :
         transferWalks.length ? "platform-straight-line" : "none",
       // This dataset has platform points but no surveyed station passages.
       knownWalkKm: transferWalks.length ? null : 0,
@@ -272,8 +276,11 @@ window.MetroPlanner = (() => {
           const levelDifferenceM = Number.isFinite(connection?.relativeRailLevelM)
             ? Math.abs(connection.relativeRailLevelM) : null;
           const horizontalKm = kmBetween(from.platform, to.platform);
-          const km = Math.hypot(horizontalKm, (levelDifferenceM ?? 0) / 1000);
-          const edge = { km, horizontalKm, levelDifferenceM, units: Math.ceil(km * 1e9), transfer: true };
+          const passage = network.stations[from.id].transferPaths?.find(p => p.basis === "conceptual-passage" &&
+            p.lines?.includes(from.lineId) && p.lines.includes(to.lineId) && Number.isFinite(p.horizontalM) && p.horizontalM > 0);
+          const passageKm = passage ? passage.horizontalM / 1000 : null;
+          const km = passageKm ?? Math.hypot(horizontalKm, (levelDifferenceM ?? 0) / 1000);
+          const edge = { km, horizontalKm, passageKm, levelDifferenceM, units: Math.ceil(km * 1e9), transfer: true };
           from.adjacent.push({ ...edge, to: boarded[j] });
           to.adjacent.push({ ...edge, to: boarded[i] });
         }
@@ -317,7 +324,158 @@ window.MetroPlanner = (() => {
       }
       return null;
     }
-    return { find };
+    function fromLegs(legs, preference) {
+      const path = [];
+      let previous;
+      for (const {lineId, from, to} of legs) {
+        let current = atStation.get(from)?.get(lineId);
+        const stations = services.get(lineId)?.stations;
+        if (!current || !stations || !stations.includes(to) || from === to) return null;
+        if (previous) {
+          const edge = previous.adjacent.find(e => e.transfer && e.to.lineId === lineId);
+          if (previous.id !== from || !edge) return null;
+          path.push({from: previous, to: current, edge});
+        }
+        const end = stations.indexOf(to), start = stations.indexOf(from), step = Math.sign(end - start);
+        for (let i = start; i !== end; i += step) {
+          const edge = current.adjacent.find(e => !e.transfer && e.to.id === stations[i + step]);
+          if (!edge) return null;
+          path.push({from: current, to: edge.to, edge});
+          current = edge.to;
+        }
+        previous = current;
+      }
+      return describePath(path, preference);
+    }
+    return { find, fromLegs };
   }
   return { create, transferPenaltyKm };
+})();
+
+// Costs and dated train calls are exported directly from the published operating study.
+window.MetroTimes = (() => {
+  function prefix(values) {
+    const sums = [0];
+    for (const value of values) sums.push(sums.at(-1) + value);
+    return sums;
+  }
+
+  function create(network, study, planner) {
+    const stations = new Map();
+    const lines = new Map();
+    for (const service of network.lines) {
+      const id = service.id;
+      const line = study.lines[id];
+      if (!line || line.stations.length !== service.stations.length ||
+          !line.stations.every((s,i) => s === service.stations[i]))
+        throw new Error("Operating study and route map differ at " + id);
+      const stops = line.stations.map((station, index) => {
+        if (!stations.has(station)) stations.set(station, []);
+        const stop = {station, lineId: id, index};
+        stations.get(station).push(stop);
+        return stop;
+      });
+      const trains = (line.trains || []).map(train => {
+        const calls = new Map(train.stops.map(([station, arrival, departure], index) =>
+          [station, {arrival, departure, index}]));
+        const dwell = prefix(train.stops.map(([,a,d]) => a !== null && d !== null ? d-a : 0));
+        return {number: train.number, calls, dwell};
+      });
+      const headways = new Map(Object.entries(line.headwaysByReferenceTime || {}).map(([time, minutes]) =>
+        [Number(time.slice(0,2))*60+Number(time.slice(3)), minutes]));
+      lines.set(id, {stops, trains, run: prefix(line.run || []), dwell: prefix(line.dwell || []), headway: line.headway, headways});
+    }
+
+    function ride(from, to, ready, scenario) {
+      const line = lines.get(from.lineId);
+      if (!line.trains.length) {
+        const [i,j] = [Math.min(from.index,to.index), Math.max(from.index,to.index)];
+        const headway = line.headways.get(scenario) ?? line.headway;
+        return {run: line.run[j]-line.run[i], dwell: line.dwell[j]-line.dwell[i+1],
+          wait: headway/2, headway};
+      }
+      let best = null;
+      for (const train of line.trains) {
+        const a = train.calls.get(from.station), b = train.calls.get(to.station);
+        if (!a || !b || a.index >= b.index || a.departure === null || b.arrival === null ||
+            a.departure + 1e-9 < ready || (best && b.arrival >= best.arrival)) continue;
+        const dwell = train.dwell[b.index] - train.dwell[a.index+1];
+        best = {wait: a.departure-ready, run: b.arrival-a.departure-dwell, dwell,
+          train: train.number, departure: a.departure, arrival: b.arrival};
+      }
+      return best;
+    }
+
+    function transfer(station, fromLine, toLine) {
+      if (!fromLine) return 0;
+      return study.transfers[station]?.[fromLine + "/" + toLine] ?? Infinity;
+    }
+
+    function estimate(route, start = 420) {
+      let clock = start, last = null;
+      const total = {start, run: 0, dwell: 0, wait: 0, walk: 0, legs: [], date: study.date};
+      for (const leg of route.legs) {
+        const stops = lines.get(leg.lineId)?.stops;
+        if (!stops) return null;
+        const from = stops.find(s => s.station === leg.from), to = stops.find(s => s.station === leg.to);
+        if (!from || !to) return null;
+        const walk = transfer(leg.from, last, leg.lineId);
+        if (!Number.isFinite(walk)) return null;
+        const cost = ride(from, to, clock+walk, start);
+        if (!cost) return null;
+        total.legs.push({...cost, walk});
+        total.walk += walk;
+        total.run += cost.run;
+        total.wait += cost.wait;
+        total.dwell += cost.dwell;
+        clock += walk + cost.wait + cost.run + cost.dwell;
+        last = leg.lineId;
+      }
+      return {...total, minutes: clock-start};
+    }
+
+    function find(startId, endId, start = 420) {
+      if (!stations.has(startId) || !stations.has(endId) || startId === endId) return null;
+      // Alighting states connect to all reachable stops on the next service. Staying
+      // on board to a later stop was already considered at the previous boarding.
+      const origin = {station: startId, lineId: null};
+      const labels = new Map([[origin,{arrival:start}]]);
+      const queue = new Set([origin]);
+      while (queue.size) {
+        let here;
+        for (const candidate of queue)
+          if (!here || labels.get(candidate).arrival < labels.get(here).arrival) here = candidate;
+        queue.delete(here);
+        if (here.station === endId) {
+          const legs = [];
+          for (let dest = here; dest !== origin;) {
+            const prev = labels.get(dest).previous;
+            legs.push({lineId:dest.lineId, from:prev.station, to:dest.station});
+            dest = prev;
+          }
+          const route = planner.fromLegs(legs.reverse(), "time");
+          if (route) route.timing = estimate(route, start);
+          return route;
+        }
+        const arrival = labels.get(here).arrival;
+        for (const from of stations.get(here.station)) {
+          if (here.lineId === from.lineId) continue;
+          const ready = arrival + transfer(here.station, here.lineId, from.lineId);
+          if (!Number.isFinite(ready)) continue;
+          for (const to of lines.get(from.lineId).stops) {
+            if (from === to) continue;
+            const cost = ride(from, to, ready, start);
+            if (!cost) continue;
+            const next = ready + cost.wait + cost.run + cost.dwell;
+            if (next >= (labels.get(to)?.arrival ?? Infinity)-1e-9) continue;
+            labels.set(to, {arrival:next, previous:here});
+            queue.add(to);
+          }
+        }
+      }
+      return null;
+    }
+    return {find, estimate};
+  }
+  return {create};
 })();

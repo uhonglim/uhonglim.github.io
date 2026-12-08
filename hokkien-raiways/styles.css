@@ -1684,6 +1684,19 @@ body.research-page {
   font-size: 12px;
   text-underline-offset: 2px;
 }
+#trip-time-scenario:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+#trip-time-scenario select {
+  padding: 4px 6px;
+}
+.trip-estimate {
+  margin: 9px 0 4px;
+}
 .proposed-access {
   margin: 10px 0;
   padding: 9px 11px;
