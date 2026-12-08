@@ -6,6 +6,12 @@ window.MetroMap = (() => {
   const project = (lon, lat) => ({x:(lon - 117.91)*2048/.515, y:(24.805 - lat)*1815/.415});
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const lineColor = line => line.familyColor || line.color;
+  function proposedEntrances(station) {
+    if(!Array.isArray(station.proposedEntrances)) return [];
+    return station.proposedEntrances.filter(entrance =>
+      entrance?.status === 'concept' && Array.isArray(entrance.point) &&
+      entrance.point.length === 2 && entrance.point.every(Number.isFinite));
+  }
   function element(tag, attributes={}, parent=null) {
     const item=document.createElementNS(SVG,tag);
     for(const [key,value] of Object.entries(attributes)) item.setAttribute(key,value);
@@ -162,6 +168,33 @@ window.MetroMap = (() => {
     }
     const stationLayer=element('g',{},svg);
     const captionLayer=element('g',{'pointer-events':'none','font-family':'"PingFang SC","Microsoft YaHei",Arial,sans-serif','paint-order':'stroke','stroke-linejoin':'round'},svg);
+    const entrances=[];
+    const accessLayers=new Map();
+    for(const station of stops.values()) {
+      const paths=station.accessPaths || [];
+      if(paths.length) {
+        const layer=element('g',{'data-access-station':station.id,display:'none','pointer-events':'none',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},scene);
+        for(const path of paths) {
+          if(!['concept','existing'].includes(path.status) || !Array.isArray(path.points) || path.points.length<2)continue;
+          const style={d:surveyedPath(path.points),'vector-effect':'non-scaling-stroke'};
+          element('path',{...style,stroke:'#1a2425','stroke-width':5},layer);
+          const stroke=path.status==='concept'?{stroke:'#f6bd52','stroke-dasharray':'3.5 3.5'}:{stroke:'#aee8da'};
+          const line=element('path',{...style,...stroke,'stroke-width':2.7,'data-access-path':path.kind,'data-status':path.status},layer);
+          element('title',{},line).textContent=paired(path.nameZh,path.nameEn);
+        }
+        accessLayers.set(station.id,layer);
+      }
+      for(const entrance of proposedEntrances(station)) {
+        const group=element('g',{'data-map-entrance':entrance.id,'data-entrance-station':station.id,display:'none','pointer-events':'none'},stationLayer);
+        element('path',{d:'M0 -6.5 L6.5 0 L0 6.5 L-6.5 0 Z',fill:'#f8c969',stroke:'#282519','stroke-width':2},group);
+        const caption=labelNode(captionLayer,entrance.nameZh,{en:entrance.nameEn},{
+          display:'none','font-size':12,fill:'#ffdc97',stroke:'#202527','stroke-width':3.15,'font-weight':600
+        });
+        const title=element('title',{},group);
+        title.textContent=paired(entrance.nameZh,entrance.nameEn);
+        entrances.push({station,group,caption,point:project(...entrance.point),id:entrance.id});
+      }
+    }
     const stopNodes=new Map();
     for(const s of stops.values()) {
       s.interchange = s.role ? s.role === 'interchange' : s.lines.length >= 2;
@@ -318,24 +351,30 @@ window.MetroMap = (() => {
       }
       schedule();
     }
-    function planFit(rect) {
+    function planFit(rect,minSpan=90) {
       const narrow=state.width<550;
       const preferredX = Math.min(state.width * .11, narrow ? 30 : 68);
       const minCoverScale = Math.max(state.width / world.width, state.height / world.height);
       const spareX = (state.width - minCoverScale * (rect.x1 - rect.x0)) / 2;
       const px = narrow ? clamp(spareX, 10, preferredX) : preferredX;
       const py = Math.min(state.height * .105, narrow ? 30 : 54);
-      return Math.min((state.width-2*px)/Math.max(90,rect.x1-rect.x0),(state.height-2*py)/Math.max(90,rect.y1-rect.y0));
+      return Math.min((state.width-2*px)/Math.max(minSpan,rect.x1-rect.x0),(state.height-2*py)/Math.max(minSpan,rect.y1-rect.y0));
     }
-    function fitRect(rect) {
+    function fitRect(rect,minSpan) {
       state.cx=(rect.x0+rect.x1)/2;state.cy=(rect.y0+rect.y1)/2;
-      state.scale=clamp(planFit(rect),state.minScale,state.maxScale);
+      state.scale=clamp(planFit(rect,minSpan),state.minScale,state.maxScale);
     }
+    const maxZoom=()=>Math.max(state.home*17,accessLayers.has(state.station)?16:5.5);
     function fitSelection() {
+      state.maxScale=maxZoom();
       const stopId=state.station||(!state.line&&state.focusStop);
       if(stopId) {
         const s=stops.get(stopId);state.cx=s.x;state.cy=s.y;
         state.scale=clamp(Math.max(1.5,state.home*4.0),state.minScale,state.maxScale);
+        if(state.station) {
+          const selected=entrances.filter(e=>e.station.id===stopId);
+          if(selected.length) fitRect(bounds([s,...selected.map(e=>e.point)]),16);
+        }
       } else {
         const rect=state.line?routeBounds.get(state.line):state.region?regionBounds.get(state.region):
           state.serviceBounds||(state.country&&countryRect)||whole;
@@ -400,7 +439,7 @@ window.MetroMap = (() => {
       const {width:w,height:h}=state;
       state.home=planFit(whole);
       state.minScale=Math.min(state.home,Math.max(w/world.width,h/world.height),countryRect?planFit(countryRect):Infinity);
-      state.maxScale=Math.max(state.home*17,5.5);
+      state.maxScale=maxZoom();
     }
     function loadNational() {
       if(national)return Promise.resolve(true);
@@ -477,6 +516,7 @@ window.MetroMap = (() => {
         set(t.outer,'stroke-width',farRail?(focus?4.4:3):focus?7.7:6.25);
       }
       const stationBoxes=[];
+      for(const [id,layer] of accessLayers)set(layer,'display',id===state.station?'inline':'none');
       for(const f of platforms) {
         const p=toScreen(f.point),s=toScreen(f.station);
         const visible=state.scale>=1.1 && (!active||active.has(f.lineId)) && p.x>=-8&&p.x<=state.width+8&&p.y>=-8&&p.y<=state.height+8;
@@ -490,6 +530,17 @@ window.MetroMap = (() => {
       const compactOverview = isOverview && state.width < 560;
       const reservedCities = [];
       const labels=[];
+      for(const entry of entrances) {
+        const p=toScreen(entry.point);
+        const visible=state.station===entry.station.id && p.x>=-8 && p.x<=state.width+8 && p.y>=-8 && p.y<=state.height+8;
+        set(entry.group,'display',visible?'inline':'none');
+        set(entry.caption.node,'display','none');
+        if(!visible) continue;
+        set(entry.group,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
+        stationBoxes.push([p.x-8,p.y-8,p.x+8,p.y+8]);
+        if(state.labels!=='none')
+          labels.push({s:entry,n:entry,p,r:7,score:95});
+      }
       for(const s of stops.values()) {
         const n=stopNodes.get(s.id),p=toScreen(s);
         const visible=!emptySelection && (!farRail||s.overviewInterchange||state.station===s.id) && p.x>=-15 && p.x<=state.width+15 && p.y>=-15 && p.y<=state.height+15;
@@ -715,5 +766,5 @@ window.MetroMap = (() => {
       zoomBy:zoomAt,refresh
     };
   }
-  return {create};
+  return {create,proposedEntrances};
 })();

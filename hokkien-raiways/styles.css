@@ -1677,6 +1677,74 @@ body.research-page {
 .trip-alternative:focus-visible {
   background: var(--brand-tint);
 }
+.trip-permalink {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--brand);
+  font-size: 12px;
+  text-underline-offset: 2px;
+}
+.proposed-access {
+  margin: 10px 0;
+  padding: 9px 11px;
+  background: var(--wash);
+  border-left: 3px solid #a77c34;
+}
+.proposed-access h3,
+.proposed-access p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.proposed-access p {
+  margin-top: 6px;
+}
+.proposed-access .access-name {
+  margin: 0;
+  position: relative;
+  padding-left: 17px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.access-name::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 1px;
+  top: .45em;
+  background: #f8c969;
+  border: 1px solid #725626;
+  transform: rotate(45deg);
+}
+.access-exit {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+.access-subheading {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.proposed-access .access-measures {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.access-key {
+  position: relative;
+  padding-left: 22px;
+}
+.access-key::before {
+  position: absolute;
+  top: .65em;
+  left: 0;
+  width: 17px;
+  content: "";
+  border-top: 3px solid #39796e;
+}
+.access-key.concept::before {
+  border-top: 3px dashed #a27222;
+}
 .journey-distances {
   margin: 10px 0;
   padding: 8px 0;

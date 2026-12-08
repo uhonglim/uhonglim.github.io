@@ -17,7 +17,6 @@
   const sameNames = new Set();
   let map;
   let interchangeRequest;
-  let openTransferStation;
   let view = { type: "map" };
   let serving = new Map();
   let lineById = new Map();
@@ -268,8 +267,9 @@
         service: serviceOf(line) === service ? service : "",
       };
     }
-    if (parts.length === 2 && type === "station" && serving.has(id)) {
-      return {type, id, region: stationArea(id),
+    if (type === "station" && serving.has(id) &&
+      (parts.length === 2 || (parts.length === 3 && kind === "transfer"))) {
+      return {type, id, showTransfer: kind === "transfer" && stationRole(id) === "interchange", region: stationArea(id),
         service: serving.get(id).some(line => serviceOf(line) === service) ? service : "",
       };
     }
@@ -706,6 +706,39 @@
     list.append(familyRows(lines));
     block.append(heading, list, depart);
     if (stationRole(id) === "interchange") block.append(interchangeDesign(id));
+    const station = network.stations[id];
+    const entrances = window.MetroMap?.proposedEntrances?.(station) || [];
+    if (entrances.length) {
+      const section = element("section", "proposed-access");
+      section.append(pair("h3", "", "街道与站厅连接方案", "Street access to the proposed concourse"));
+      const plan = station.accessPlan || {};
+      for (const [kind, metres, zh, en] of [
+        ["concept", plan.newPassageM, "拟建站厅联系廊", "Proposed concourse link"],
+        ["existing", plan.existingUnderpassM, "既有人行地道", "Existing public underpass"],
+      ]) {
+        if (Number.isFinite(metres))
+          section.append(pair("p", "access-key " + kind, zh + " · " + metres + " m", en + " · " + metres + " m"));
+      }
+      if (station.accessPaths?.some(path => path.kind === "stairs" && path.status === "existing"))
+        section.append(pair("h4", "access-subheading", "既有楼梯地面口", "Existing street stairways"));
+      for (const entrance of entrances) {
+        const item = element("div", "access-exit");
+        item.dataset.entrance = entrance.id;
+        item.append(pair("h4", "access-name", entrance.nameZh, entrance.nameEn));
+        const measures = [
+          [entrance.centerDistanceM, "距站心直线", "Straight line"],
+          [entrance.horizontalRouteM, "沿通道水平", "Horizontal path"],
+          [entrance.modeledCenterToStreetM, "模型等效步距", "Modelled walk"],
+        ].filter(([m]) => Number.isFinite(m));
+        if (measures.length)
+          item.append(pair("p", "access-measures", measures.map(([m,zh]) => zh + " " + m + " m").join(" · "),
+            measures.map(([m,,en]) => en + " " + m + " m").join(" · ")));
+        section.append(item);
+      }
+      if (plan.noteZh && plan.noteEn)
+        section.append(pair("p", "", plan.noteZh, plan.noteEn));
+      block.append(section);
+    }
     const evidence = nameEvidence(id);
     if (evidence) block.append(evidence);
     return block;
@@ -798,8 +831,7 @@
       }
     }
     details.addEventListener("toggle", populate);
-    if (openTransferStation === id) {
-      openTransferStation = null;
+    if (view.showTransfer && view.id === id) {
       details.open = true;
       populate();
     }
@@ -1386,6 +1418,27 @@
     if (startId) tripTo.focus();
   }
 
+  function openLinkedTrip() {
+    const [page, from, to, preference, ...extra] = location.hash.slice(1).split("/");
+    if (page !== "trip") return false;
+    openTrip();
+    if (!from && to === undefined) return true;
+    let start, end;
+    try {
+      start = stationLabels.get(decodeURIComponent(from || ""));
+      end = stationLabels.get(decodeURIComponent(to || ""));
+    } catch { /* Invalid or outdated station links can still be edited in the form. */ }
+    tripFrom.value = start || "";
+    tripTo.value = end || "";
+    if (!start || !end || extra.length || (preference && !Object.hasOwn(tripPreferences, preference))) {
+      tripMessage("这个行程链接不完整，请重新选择车站或路径偏好。 This journey link is invalid. Choose stations and a route preference.");
+      return true;
+    }
+    byId("trip-form").elements.preference.value = preference || "balanced";
+    byId("trip-form").requestSubmit();
+    return true;
+  }
+
   function resolveStation(input) {
     const value = normalize(input.value);
     if (!value)
@@ -1472,11 +1525,13 @@
         ),
       );
       const destination = stationEn(terminalId);
+      const nextStop = leg.stops[1];
+      const nextIsUseful = nextStop && nextStop !== terminalId && stationRole(leg.from) === "interchange";
       const direction = pair(
         "p",
         "trip-leg-detail",
-        network.stations[terminalId].name + "方向",
-        destination && "Towards " + destination,
+        network.stations[terminalId].name + "方向" + (nextIsUseful ? " · 下一站 " + network.stations[nextStop].name : ""),
+        destination && "Towards " + destination + (nextIsUseful ? " · Next stop " + stationEn(nextStop) : ""),
       );
       const board = element("p", "trip-leg-stations");
       board.append(
@@ -1534,18 +1589,8 @@
         item.append(interchange);
         if (stationRole(leg.to) === "interchange") {
           const design = routeLink("station", leg.to, "transfer-design-link");
+          design.hash += "/transfer";
           design.textContent = "查看换乘设计 · Transfer design";
-          design.addEventListener("click", (event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.altKey ||
-              event.shiftKey
-            )
-              return;
-            openTransferStation = leg.to;
-            if (location.hash === design.hash) applyLocation();
-          });
           item.append(design);
         }
       }
@@ -1588,6 +1633,13 @@
         ),
       );
     tripResult.append(list);
+    const permalink = element("a", "trip-permalink");
+    const ends = [route.legs[0].from, route.legs.at(-1).to].map(encodeURIComponent);
+    permalink.href = "#trip/" + ends.join("/") + (route.preference === "balanced" ? "" : "/" + route.preference);
+    permalink.append(labelPair("此行程链接 · Journey permalink"));
+    tripResult.append(permalink);
+    if (location.hash.startsWith("#trip/"))
+      history.replaceState(history.state, "", permalink.href);
     if (route.approximate)
       tripResult.append(
         element(
@@ -1601,7 +1653,7 @@
   byId("nav-trip").addEventListener("click", () => openTrip());
   byId("trip-close").addEventListener("click", () => trip.close());
   trip.addEventListener("close", () => {
-    if (location.hash === "#trip")
+    if (location.hash === "#trip" || location.hash.startsWith("#trip/"))
       history.replaceState(
         history.state,
         "",
@@ -1620,14 +1672,17 @@
       trip.close();
   });
   tripResult.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
     if (
-      event.target.closest("a") &&
+      link && !link.hash.startsWith("#trip/") &&
       !event.metaKey &&
       !event.ctrlKey &&
       !event.shiftKey &&
       !event.altKey
-    )
+    ) {
       trip.close();
+      if (link.hash === location.hash) applyLocation();
+    }
   });
   byId("trip-swap").addEventListener("click", () => {
     [tripFrom.value, tripTo.value] = [tripTo.value, tripFrom.value];
@@ -1709,8 +1764,7 @@
 
   window.addEventListener("hashchange", () => {
     applyLocation();
-    if (location.hash === "#trip" && network) openTrip();
-    else if (trip.open) trip.close();
+    if (network && !openLinkedTrip() && trip.open) trip.close();
   });
   search.addEventListener("input", renderPanel);
   content.addEventListener("click", (event) => {
@@ -1870,7 +1924,7 @@
         },
         catalog,
       );
-      if (location.hash === "#trip") openTrip();
+      openLinkedTrip();
       map.setLabels(labelMode);
       status.hidden = true;
       applyLocation(Boolean(location.hash));
