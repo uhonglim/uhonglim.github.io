@@ -40,7 +40,7 @@
     return result.json();
   }
   try {
-    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=7abcde720ab7"),json("./assets/network.json?v=7abcde720ab7"),json("./assets/national-places.json?v=7abcde720ab7")]);
+    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=d933584c6dcc"),json("./assets/network.json?v=d933584c6dcc"),json("./assets/national-places.json?v=d933584c6dcc")]);
     const rows = [];
     const groups = new Map([
       ["A", ["厦门市内", catalog.regions["厦门"]+" Urban Rail"]],
