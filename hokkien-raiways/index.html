@@ -13,10 +13,10 @@
     />
     <title>轨道交通图 · HOKKIEN RAIWAYS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=6ef5c647e4a0" />
-    <script src="./map-engine.js?v=6ef5c647e4a0" defer></script>
-    <script src="./route-planner.js?v=6ef5c647e4a0" defer></script>
-    <script src="./ui.js?v=6ef5c647e4a0" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=7abcde720ab7" />
+    <script src="./map-engine.js?v=7abcde720ab7" defer></script>
+    <script src="./route-planner.js?v=7abcde720ab7" defer></script>
+    <script src="./ui.js?v=7abcde720ab7" defer></script>
   </head>
   <body>
     <header class="mast">
@@ -104,6 +104,8 @@
         aria-label="闽南铁路地图 / Hokkien railway map"
       >
         <div id="map-stage"></div>
+        <div id="diagram" hidden></div>
+        <button type="button" id="diagram-toggle" hidden></button>
         <p id="map-status" role="status">正在载入轨道交通图 · Loading map…</p>
         <div class="map-controls" aria-label="地图视图控制 / Map controls">
           <button
@@ -180,7 +182,7 @@
               <input
                 id="search"
                 type="search"
-                placeholder="站名或线路 · Station or line"
+                placeholder="搜索站点或线路"
                 autocomplete="off"
                 aria-label="搜索车站或线路 / Search stations and lines"
               /><kbd>/</kbd>
@@ -213,19 +215,15 @@
     </main>
     <footer class="hud-foot">
       <div class="foot-map-info">
-        <span class="concept">架空线网 · Fictional network</span
-        ><button
+        <button
           type="button"
           class="legend-button"
           id="nav-info"
           aria-haspopup="dialog"
         >
-          图例 · Legend
+          图例
         </button>
       </div>
-      <span class="desktop-hint"
-        >拖动平移 · 滚轮缩放 / Drag to pan · Scroll to zoom</span
-      >
       <a
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
@@ -296,7 +294,7 @@
           rel="noopener"
           >OpenStreetMap</a
         >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
-          href="./assets/national-map.json?v=6ef5c647e4a0"
+          href="./assets/national-map.json?v=7abcde720ab7"
           >地图数据说明</a
         >。
       </p>
@@ -309,14 +307,14 @@
           >OpenStreetMap</a
         >, supplemented in some areas by Natural Earth. Sources for the terrain,
         water features and fictional boundary are listed in the
-        <a href="./assets/national-map.json?v=6ef5c647e4a0">map data notes</a>.
+        <a href="./assets/national-map.json?v=7abcde720ab7">map data notes</a>.
       </p>
       <p class="data-credit" lang="en">
         Contains modified Copernicus Sentinel-2 data (2025–2026)
       </p>
       <div class="info-actions">
         <a href="./research.html">线路研究 · Research</a
-        ><a href="./assets/network.json?v=6ef5c647e4a0" download>线网数据 · Network data</a>
+        ><a href="./assets/network.json?v=7abcde720ab7" download>线网数据 · Network data</a>
       </div>
     </dialog>
     <dialog id="trip" aria-labelledby="trip-title">
@@ -424,7 +422,7 @@
     </dialog>
     <noscript
       >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
-      <a href="./assets/network.json?v=6ef5c647e4a0"
+      <a href="./assets/network.json?v=7abcde720ab7"
         >下载线路数据 · Download network data</a
       ></noscript
     >

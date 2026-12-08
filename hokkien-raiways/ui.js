@@ -839,7 +839,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json?v=6ef5c647e4a0").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json?v=7abcde720ab7").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1219,11 +1219,39 @@
     requestAnimationFrame(() => map?.refresh());
   }
 
+  // Amoy Island opens on the schematic; the geographic map is one click away.
+  let geographic = false;
+  let diagramRequest;
+  function showDiagram() {
+    const available = region === amoyIsland && view.type === "map";
+    const shown = available && !geographic;
+    const toggle = byId("diagram-toggle"), diagram = byId("diagram");
+    toggle.hidden = !available;
+    toggle.textContent = shown ? "地理地图" : "线路图";
+    diagram.hidden = !shown;
+    toggle.closest(".map-shell").classList.toggle("schematic", shown);
+    if (!shown || diagramRequest) return;
+    diagramRequest = fetch("./assets/island-diagram.svg").then(response => {
+      if (!response.ok) throw new Error(response.status);
+      return response.text();
+    }).then(svg => { diagram.innerHTML = svg; }).catch(() => {
+      diagramRequest = null;
+      geographic = true;
+      showDiagram();
+    });
+  }
+  byId("diagram-toggle").addEventListener("click", () => {
+    geographic = !geographic;
+    showDiagram();
+    map?.refresh();
+  });
+
   function applyLocation(openSheet = true) {
     if (!network) return;
     view = readHash();
     region = view.region || "";
     service = view.service || "";
+    showDiagram();
     byId("region-filter").value = region;
     const urbanOption = byId("service-filter").querySelector('[value="urban"]');
     urbanOption.disabled = urbanOption.hidden = region === regionalMap;
@@ -1897,7 +1925,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=6ef5c647e4a0", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=7abcde720ab7", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -2027,7 +2055,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=6ef5c647e4a0") {
+    if (path === "./assets/network.json?v=7abcde720ab7") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2043,8 +2071,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=6ef5c647e4a0"),
-        loadJson("./assets/names.json?v=6ef5c647e4a0").catch(() => ({})),
+        loadJson("./assets/network.json?v=7abcde720ab7"),
+        loadJson("./assets/names.json?v=7abcde720ab7").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);

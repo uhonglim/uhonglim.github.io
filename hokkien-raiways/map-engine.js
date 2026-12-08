@@ -76,7 +76,7 @@ window.MetroMap = (() => {
       const english=enValue(entry);
       const node=element('g',attributes,parent);
       const zh=textNode(node,name,{'lang':'zh-Hans'});
-      const en=textNode(node,english,{'lang':entry?.labelLang||'en','font-family':'Arial,Helvetica,sans-serif','font-weight':500,'letter-spacing':0,fill:'#e5e9e6'});
+      const en=textNode(node,english,{'lang':entry?.labelLang||'en','font-family':'Arial,Helvetica,sans-serif','font-weight':500,'letter-spacing':0,fill:'#6b7074'});
       return {node,zh,en,name,english};
     }
 
@@ -128,7 +128,7 @@ window.MetroMap = (() => {
     const whole=boundsForLines(coreLines.map(line=>line.id)) || bounds([...stops.values()]);
     const svg=element('svg',{width:'100%',height:'100%',role:'group',tabindex:0,
       'aria-label':'闽南铁路互动地图 · Hokkien rail map. 方向键平移，加减键缩放，Home 键恢复当前视野。Use arrow keys to pan, plus and minus to zoom, Home to reset the view.','class':'metro-map-canvas'});
-    Object.assign(svg.style,{display:'block',position:'absolute',inset:'0',width:'100%',height:'100%',touchAction:'none',userSelect:'none',background:'#333637',cursor:'grab',outlineOffset:'-3px'});
+    Object.assign(svg.style,{display:'block',position:'absolute',inset:'0',width:'100%',height:'100%',touchAction:'none',userSelect:'none',background:'#eef0f1',cursor:'grab',outlineOffset:'-3px'});
     container.prepend(svg);
     const scene=element('g',{},svg);
     function imageRect(node,rect) {
@@ -161,8 +161,8 @@ window.MetroMap = (() => {
       const group=element('g',{'data-map-line':l.id},trackGroup);
       const path=l.segments.map(surveyedPath).join(' ');
       const style={d:path,'vector-effect':'non-scaling-stroke'};
-      const outer=element('path',{...style,stroke:'#16191b','stroke-width':6.1,'pointer-events':'none'},group);
-      const paint=element('path',{...style,stroke:lineColor(l),'stroke-width':3.5,'pointer-events':'none'},group);
+      const outer=element('path',{...style,stroke:'#fff','stroke-width':7,'pointer-events':'none'},group);
+      const paint=element('path',{...style,stroke:lineColor(l),'stroke-width':4.5,'pointer-events':'none'},group);
       const hit=element('path',{...style,stroke:'transparent','stroke-width':13,'pointer-events':'stroke',cursor:'pointer'},group);
       const title=element('title',{},group);
       const islandSegments=l.segments.filter((_,i)=>islandStops.has(l.stations[i])&&islandStops.has(l.stations[i+1]));
@@ -174,8 +174,8 @@ window.MetroMap = (() => {
       const major=['厦门','漳州','泉州'].includes(name);
       const size=major?16:12;
       const label=labelNode(names,name,placeEntry(name),{
-        'data-map-place':name,fill:major?'#fff':'#d4dcda','font-size':size,
-        'font-weight':600,stroke:'#23292a','stroke-width':3.2,'paint-order':'stroke',opacity:major?.96:.84
+        'data-map-place':name,fill:major?'#222':'#6b7074','font-size':size,
+        'font-weight':600,stroke:'#fff','stroke-width':3.2,'paint-order':'stroke',opacity:major?.96:.84
       });
       return {...label,major,size,pos:project(lon,lat)};
     });
@@ -233,12 +233,12 @@ window.MetroMap = (() => {
       s.overviewInterchange = s.role ? s.interchange : s.lines.length >= 3;
       const g=element('g',{'data-map-station':s.id,'data-station-role':s.role||(s.interchange?'interchange':'local'),cursor:'pointer'},stationLayer);
       const color=lineColor(lineById.get(s.lines[0]));
-      const disc=element('circle',{r:3,fill:'#262a2a',stroke:color,'stroke-width':1.7},g);
+      const disc=element('circle',{r:3,fill:'#fff',stroke:color,'stroke-width':1.7},g);
       const center=element('circle',{r:1.5,fill:'#22262a','pointer-events':'none'},g);
       const hit=element('circle',{r:8,fill:'transparent','pointer-events':'all'},g);
       const title=element('title',{},g);
       const caption=labelNode(captionLayer,s.name,catalog.stations?.[s.id],{
-        'data-map-caption':s.id,'font-size':12,fill:'#fff',stroke:'#141819','stroke-width':3.15,'font-weight':600
+        'data-map-caption':s.id,'font-size':12,fill:'#111',stroke:'#fff','stroke-width':3.15,'font-weight':600
       });
       stopNodes.set(s.id,{g,disc,center,caption,hit,title});
     }
@@ -481,8 +481,8 @@ window.MetroMap = (() => {
         const major=p.rank===1;
         const size=major?16:11.5;
         const label=labelNode(names,p.name,placeEntry(p.name,p.id),{'data-map-place':p.id,
-          fill:major?'#fff':'#dce0db','font-size':size,'font-weight':major?650:550,
-          stroke:'#252929','stroke-width':2.8,'paint-order':'stroke',display:'none'});
+          fill:major?'#222':'#6b7074','font-size':size,'font-weight':major?650:550,
+          stroke:'#fff','stroke-width':2.8,'paint-order':'stroke',display:'none'});
         nationalGeo.push({...label,id:p.id,rank:p.rank,major,size,pos:project(p.lon,p.lat)});
       }
       schedule();
@@ -497,7 +497,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=6ef5c647e4a0').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=7abcde720ab7').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -634,10 +634,10 @@ window.MetroMap = (() => {
         if(state.rail||state.scale>=.85)stationBoxes.push([p.x-r-2,p.y-r-2,p.x+r+2,p.y+r+2]);
         set(n.g,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');set(n.g,'opacity',!allowed?.1:muted?.23:1);
         const symbolLine=state.rail ? state.line||s.lines.find(id=>services?.has(id)) : s.lines[0];
-        set(n.disc,'r',r);set(n.disc,'stroke',selected||transfer||endpoint?'#fafbf7':lineColor(lineById.get(symbolLine)));
+        set(n.disc,'r',r);set(n.disc,'stroke',selected||transfer?'#111':endpoint?'#fff':lineColor(lineById.get(symbolLine)));
         set(n.disc,'stroke-width',selected?2.7:transfer?1.9:1.35);
-        set(n.disc,'fill',selected?'#f2f4ef':transfer?'#292d2f':endpoint?lineColor(lineById.get(symbolLine)):'#272b2e');
-        set(n.center,'r',selected?3.5:transfer?1.65:0);set(n.center,'fill',selected?'#22282a':'#f4f5f2');
+        set(n.disc,'fill',selected?'#111':transfer?'#fff':endpoint?lineColor(lineById.get(symbolLine)):'#fff');
+        set(n.center,'r',selected?3.5:transfer?1.65:0);set(n.center,'fill',selected?'#fff':'#111');
         const showStation = state.rail ? railDetail : !farRail && (islandOverview ? transfer || endpoint || s.name.includes('机场') :
           compactOverview ? s.overviewInterchange : focused || transfer || endpoint || ratio >= 1.6);
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
