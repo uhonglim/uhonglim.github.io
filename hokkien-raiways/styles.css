@@ -2254,3 +2254,7 @@ body.research-page {
 .top-nav :is(button, a)[aria-current="page"], .top-nav :is(button, a):hover { color: var(--ink); }
 .top-nav :is(button, a)[aria-current="page"]::after { background: var(--ink); }
 #trip h2 small, #trip .english-name, #info h2 small, #info p[lang="en"], .trip-policy [lang="en"] { display: none; }
+/* Lines are known by name and colour, as in Hong Kong. */
+.line-tag { font-size: 0 !important; width: 14px; height: 14px; min-width: 14px; padding: 0; border-radius: 50%; }
+.route-row .line-tag, .family-title .line-tag { width: 6px; min-width: 6px; height: 34px; border-radius: 3px; }
+#trip h2 small, #info h2 small { display: none !important; }

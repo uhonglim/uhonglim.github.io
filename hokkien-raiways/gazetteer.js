@@ -40,14 +40,11 @@
     return result.json();
   }
   try {
-    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=d933584c6dcc"),json("./assets/network.json?v=d933584c6dcc"),json("./assets/national-places.json?v=d933584c6dcc")]);
+    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=bd942020506c"),json("./assets/network.json?v=bd942020506c"),json("./assets/national-places.json?v=bd942020506c")]);
     const rows = [];
     const groups = new Map([
-      ["A", ["厦门市内", catalog.regions["厦门"]+" Urban Rail"]],
-      ["C", ["漳州市内", catalog.regions["漳州"]+" Urban Rail"]],
-      ["T", ["泉州市内", catalog.regions["泉州"]+" Urban Rail"]],
-      ["K", ["跨城市域", "Cross-city Regional Rail"]],
-      ["I", ["国铁城际", "National Intercity Rail"]],
+      ["G", ["国铁", "National Railway"]],
+      ["M", ["市铁", "City Railway"]],
     ]);
     function areaName(area) {
       return [area,catalog.regions[area]].filter(Boolean).join(" · ");
@@ -89,7 +86,7 @@
     const lineOptions = document.createElement("optgroup");
     lineOptions.label="线路分组 · Line groups";
     for (const [prefix,label] of groups) {
-      const option=node("option",prefix+" · "+label.join(" / "));
+      const option=node("option",label.join(" / "));
       option.value="line-"+prefix;
       lineOptions.append(option);
     }
@@ -97,7 +94,7 @@
     function href(a,url) { a.href=url;return a; }
     function card(row) {
       const entry=node("article");entry.className="name-entry";
-      const title=node("h2",row.type==="line" ? row.id+"  "+row.zh : row.zh);entry.append(title);
+      const title=node("h2",row.zh);entry.append(title);
       const en=node("div",row.record.en);en.lang=row.record.labelLang;entry.append(en);
       if(row.record.context) {
         const area=node("div",row.record.context.zh+" · "+row.record.context.en);

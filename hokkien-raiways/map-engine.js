@@ -267,13 +267,14 @@ window.MetroMap = (() => {
     function regionalCode(line) {
       if (railCodes.has(line.id)) return railCodes.get(line.id);
       const node=element('g',{'data-rail-code':line.id,'pointer-events':'all',cursor:'pointer'},badgeLayer);
-      element('rect',{x:-11,y:-7.5,width:22,height:15,rx:3,fill:'#1c2022',stroke:lineColor(line),'stroke-width':1.8},node);
-      textNode(node,line.id,{y:3.5,'text-anchor':'middle',fill:'#fff'});
+      const short=(line.familyName||line.name).replace(/线$/,'');
+      element('rect',{x:-short.length*5.5-4,y:-7.5,width:short.length*11+8,height:15,rx:3,fill:'#1c2022',stroke:lineColor(line),'stroke-width':1.8},node);
+      textNode(node,short,{y:3.5,'text-anchor':'middle',fill:'#fff'});
       const path=tracks.get(line.id).paint;
       const length=path.getTotalLength();
       const positions=Array.from({length:31},(_,i)=>(i+0.5)/31)
         .sort((a,b)=>Math.abs(a-.5)-Math.abs(b-.5)).map(t=>path.getPointAtLength(t*length));
-      element('title',{},node).textContent=line.id+' · '+lineName(line);
+      element('title',{},node).textContent=lineName(line);
       const islandPositions=tracks.get(line.id).islandPositions||[];
       const badge={node,positions,islandPositions};
       railCodes.set(line.id,badge);
@@ -286,12 +287,13 @@ window.MetroMap = (() => {
       if(!badges.has(key)) {
         const g=element('g',{'data-shared-brands':key,display:'none'},badgeLayer);
         const stem=element('line',{stroke:'#cad0ce','stroke-width':1},g);
-        const width=ids.reduce((w,id)=>w+Math.max(21,id.length*6.5+5),4);
+        const short=id=>lineById.get(span.brands.get(id)[0]).familyName.replace(/线$/,'');
+        const width=ids.reduce((w,id)=>w+short(id).length*11+8,4);
         element('rect',{x:-width/2,y:-8,rx:3,width,height:16,fill:'#1c2022',stroke:'#84908c','stroke-width':.65},g);
         let left=-width/2+2;
         for(const id of ids){
-          const part=Math.max(21,id.length*6.5+5);
-          textNode(g,id,{x:left+part/2,y:3.6,'text-anchor':'middle',fill:lineColor(lineById.get(span.brands.get(id)[0]))});
+          const part=short(id).length*11+8;
+          textNode(g,short(id),{x:left+part/2,y:3.6,'text-anchor':'middle',fill:lineColor(lineById.get(span.brands.get(id)[0]))});
           left+=part;
         }
         badges.set(key,{g,stem,width});
@@ -378,13 +380,13 @@ window.MetroMap = (() => {
         const visual=stopNodes.get(s.id),entry=catalog.stations?.[s.id],english=enValue(entry);
         visual.caption.english=english;
         set(visual.caption.en,'lang',entry?.labelLang||'en');
-        const badges=[...new Set(s.lines.map(id=>lineById.get(id).familyId||id))].join(' / ');
+        const badges=[...new Set(s.lines.map(id=>lineById.get(id).familyName))].join(' / ');
         visual.title.textContent=paired(s.name,english)+' · '+badges;
         visual.g.setAttribute('aria-label',visual.title.textContent);
       }
       for(const l of routes){
         const t=tracks.get(l.id);
-        t.title.textContent=(l.familyId||l.id)+' · '+lineName(l);
+        t.title.textContent=lineName(l);
         t.group.setAttribute('aria-label',t.title.textContent);
       }
       for(const f of platforms){
@@ -497,7 +499,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=d933584c6dcc').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=bd942020506c').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -643,7 +645,7 @@ window.MetroMap = (() => {
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
           const regionalHub=state.rail&&transfer&&s.lines.filter(id=>services?.has(id)).length>1;
           const islandHub=islandOverview&&transfer ? 70+s.lines.length*3+
-            (s.lines.includes('J1')?3:0)+(s.lines.includes('A1')?2:0)+(s.lines.includes('I4')?2:0) : 0;
+            (s.lines.includes('G1')?3:0)+(s.lines.includes('M1')?2:0) : 0;
           labels.push({s,n,p,r,score:selected?100:islandHub|| (regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10)});
         }
       }
@@ -674,12 +676,12 @@ window.MetroMap = (() => {
       }
       function placeCodes() {
         if(state.station||state.line||state.labels==='none'||!services)return;
-        const order=state.island?['J1','A1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
+        const order=state.island?['G1','M1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
         for(const id of order) {
           const badge=regionalCode(lineById.get(id));
           set(badge.node,'display','none');
           for(const location of (state.island?badge.islandPositions:badge.positions)) {
-            const p=toScreen(location), box=[p.x-13,p.y-9,p.x+13,p.y+9];
+            const p=toScreen(location), half=(lineById.get(id).familyName.length-1)*5.5+6, box=[p.x-half,p.y-9,p.x+half,p.y+9];
             if(!inside(box)||used.some(b=>hits(b,box))||stationBoxes.some(b=>hits(b,box)))continue;
             set(badge.node,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
             set(badge.node,'display','inline');used.push(box);break;

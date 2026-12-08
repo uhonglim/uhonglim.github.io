@@ -24,9 +24,8 @@
   let legacyLineIds = new Map();
   let orderedLines = [];
   const series = {
-    J: { titles: ["国铁环线", "National Railway loop"] },
-    A: { city: "厦门" }, C: { city: "漳州" }, T: { city: "泉州" },
-    K: { service: "crossCity" }, I: { service: "intercity" },
+    G: { titles: ["国铁", "National Railway"] },
+    M: { titles: ["市铁", "City Railway"] },
   };
   const prefixOrder = Object.keys(series);
   function seriesLabel(prefix) {
@@ -62,13 +61,13 @@
   }
   function lineInArea(line, area) {
     if (area === amoyIsland) return line.stations.some(id => islandStops.has(id));
-    if (area === regionalMap) return ["crossCity", "intercity"].includes(serviceOf(line));
+    if (area === regionalMap) return serviceOf(line) === "national";
     return !area || lineAreas.get(line.id).has(area);
   }
-  const serviceNames = { urban: "市内铁路", crossCity: "国铁市域线", intercity: "国铁城际" };
-  const serviceEnglish = { urban: "Urban rail", crossCity: "National Railway regional", intercity: "National Railway intercity" };
+  const serviceNames = { national: "国铁", city: "市铁" };
+  const serviceEnglish = { national: "National Railway", city: "City Railway" };
   function serviceOf(line) {
-    return line.operatingClass || (line.system === "intercity" ? "intercity" : line.region === "跨城" ? "crossCity" : "urban");
+    return line.operator === "国铁" ? "national" : "city";
   }
   function stopsIn(line) {
     const regions = [];
@@ -82,10 +81,7 @@
       regions.map(({city,physical}) => city === physical ? areaEn(physical) : areaEn(physical) + " (" + areaEn(city) + ")").join(" → ")];
   }
   function stoppingType(line) {
-    if (serviceOf(line) === "intercity") return "城际铁路";
-    return /regional|commuter|suburban|市域/.test(line.serviceType || "")
-      ? "市域各停"
-      : "地铁";
+    return serviceNames[serviceOf(line)];
   }
   function publicId(line) {
     return line.familyId || line.id;
@@ -93,11 +89,7 @@
   function publicName(line) {
     return catalog.lines?.[line.id]?.zh || line.familyName || line.name;
   }
-  const typeEnglish = {
-    地铁: "Metro",
-    市域各停: "All-stations regional rail",
-    城际铁路: "Intercity",
-  };
+  const typeEnglish = { 国铁: "National Railway", 市铁: "City Railway" };
   function stationEn(id) {
     const name = catalog.stations?.[id];
     return name?.en || name?.fullRoman || "";
@@ -363,7 +355,8 @@
   }
 
   function tag(line) {
-    const node = element("span", "line-tag", publicId(line));
+    const node = element("span", "line-tag");
+    node.setAttribute("aria-label", publicName(line));
     paintLine(node, line);
     node.title = dual(publicName(line), lineEn(line));
     return node;
@@ -410,8 +403,8 @@
         pair(
           "small",
           "service-chip",
-          line.loop ? "国铁环线" : serviceNames[serviceOf(line)],
-          line.loop ? "National Railway loop" : serviceEnglish[serviceOf(line)],
+          serviceNames[serviceOf(line)],
+          serviceEnglish[serviceOf(line)],
         ),
       );
     return row;
@@ -501,7 +494,7 @@
     } else {
       const groups = new Map();
       for (const line of lines) {
-        const prefix = Object.hasOwn(series, line.id[0]) ? line.id[0] : "";
+        const prefix = Object.hasOwn(series, publicId(line)[0]) ? publicId(line)[0] : "";
         if (!groups.has(prefix)) groups.set(prefix, []);
         groups.get(prefix).push(line);
       }
@@ -510,8 +503,8 @@
         const heading = element("h2", "service-heading");
         heading.append(
           pair("span", "heading-pair",
-            prefix ? prefix + " · " + titles[0] : titles[0],
-            prefix ? prefix + " · " + titles[1] : titles[1]),
+            titles[0],
+            titles[1]),
           pair("small", "", families(group).size + " 条线路", quantity(families(group).size, "line")),
         );
         fragment.append(heading, familyRows(group));
@@ -839,7 +832,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json?v=d933584c6dcc").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json?v=bd942020506c").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1253,7 +1246,7 @@
     service = view.service || "";
     showDiagram();
     byId("region-filter").value = region;
-    const urbanOption = byId("service-filter").querySelector('[value="urban"]');
+    const urbanOption = byId("service-filter").querySelector('[value="city"]');
     urbanOption.disabled = urbanOption.hidden = region === regionalMap;
     byId("service-filter").value = service;
     byId("area-readout").replaceChildren(
@@ -1925,7 +1918,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=d933584c6dcc", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=bd942020506c", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -2055,7 +2048,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=d933584c6dcc") {
+    if (path === "./assets/network.json?v=bd942020506c") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2071,8 +2064,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=d933584c6dcc"),
-        loadJson("./assets/names.json?v=d933584c6dcc").catch(() => ({})),
+        loadJson("./assets/network.json?v=bd942020506c"),
+        loadJson("./assets/names.json?v=bd942020506c").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);
@@ -2100,7 +2093,7 @@
         url.searchParams.delete("plan");
         history.replaceState(history.state, "", url);
       }
-      orderedLines = [...network.lines].sort((a, b) => compareLineIds(a.id, b.id));
+      orderedLines = [...network.lines].sort((a, b) => compareLineIds(publicId(a), publicId(b)));
       islandStops = new Set(Object.entries(network.stations)
         .filter(([,station]) => window.MetroMap?.onAmoyIsland?.(station)).map(([id]) => id));
       lineById = new Map(orderedLines.map((line) => [line.id, line]));
@@ -2109,12 +2102,12 @@
           .map(code => [code.toUpperCase(), line.id])));
       const seriesKey = byId("number-series");
       for (const prefix of prefixOrder) {
-        if (!orderedLines.some((line) => line.id[0] === prefix)) continue;
+        if (!orderedLines.some((line) => publicId(line)[0] === prefix)) continue;
         const item = element("div");
         item.append(element("dt", "", prefix), pair("dd", "", ...seriesLabel(prefix)));
         seriesKey.append(item);
       }
-      byId("number-guide").hidden = !seriesKey.children.length;
+      byId("number-guide").hidden = true;
       byId("platform-legend-row").hidden = !network.lines.some(
         (line) =>
           line.platformAnchors && Object.keys(line.platformAnchors).length,
