@@ -1260,6 +1260,14 @@
   const tripFrom = byId("trip-from");
   const tripTo = byId("trip-to");
   const tripResult = byId("trip-result");
+  const tripPreferences = {
+    balanced: ["推荐路线", "Recommended"],
+    distance: ["距离最短", "Shortest distance"],
+    transfers: ["换乘最少", "Fewest transfers"],
+  };
+  if (window.MetroPlanner)
+    for (const label of trip.querySelectorAll("[data-transfer-penalty]"))
+      label.textContent = window.MetroPlanner.transferPenaltyKm;
   const stationLabels = new Map();
   const stationInputs = new Map();
   let planner;
@@ -1412,7 +1420,7 @@
     return link;
   }
 
-  function renderTrip(route) {
+  function renderTrip(route, routes) {
     const summary = pair(
       "h3",
       "trip-summary",
@@ -1544,6 +1552,33 @@
       list.append(item);
     }
     tripResult.replaceChildren(summary, distance);
+    const displayed = [route];
+    for (const [preference, alternative] of Object.entries(routes)) {
+      if (!alternative || displayed.some(other =>
+        other.transferCount === alternative.transferCount &&
+        Math.abs(other.totalKm - alternative.totalKm) < 0.005)) continue;
+      displayed.push(alternative);
+      const [zh, en] = tripPreferences[preference];
+      const km = (Math.round(alternative.totalKm * 100) - Math.round(route.totalKm * 100)) / 100;
+      const changes = alternative.transferCount - route.transferCount;
+      const distanceDelta = Math.abs(km).toFixed(2) + " km";
+      const transferDelta = Math.abs(changes);
+      const kmZh = Math.abs(km) < 0.005 ? "里程相同" : (km < 0 ? "少 " : "多 ") + distanceDelta;
+      const kmEn = Math.abs(km) < 0.005 ? "same distance" : distanceDelta + (km < 0 ? " shorter" : " longer");
+      const changesZh = changes ? (changes < 0 ? "少换 " : "多换 ") + transferDelta + " 次" : "换乘相同";
+      const changesEn = changes ? transferDelta + (changes < 0 ? " fewer" : " more") +
+        (transferDelta === 1 ? " transfer" : " transfers") : "same transfers";
+      const comparison = pair("button", "trip-alternative",
+        [zh, kmZh, changesZh].join(" · "), [en, kmEn, changesEn].join(" · "));
+      comparison.type = "button";
+      comparison.addEventListener("click", () => {
+        byId("trip-form").elements.preference.value = preference;
+        renderTrip(alternative, routes);
+        tripResult.querySelector(".trip-summary").focus({ preventScroll: true });
+      });
+      tripResult.append(comparison);
+    }
+    summary.tabIndex = -1;
     if (route.transfers.length)
       tripResult.append(
         element(
@@ -1630,12 +1665,10 @@
       return;
     }
     planner ||= window.MetroPlanner.create(network);
-    const route = planner.find(
-      from.id,
-      to.id,
-      new FormData(event.currentTarget).get("preference") || "distance",
-    );
-    if (route) renderTrip(route);
+    const routes = Object.fromEntries(Object.keys(tripPreferences).map(preference =>
+      [preference, planner.find(from.id, to.id, preference)]));
+    const route = routes[event.currentTarget.elements.preference.value || "balanced"];
+    if (route) renderTrip(route, routes);
     else
       tripMessage(
         "这两个车站之间没有连通的乘车路径。 No connected route between these stations.",

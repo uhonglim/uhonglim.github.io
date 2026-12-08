@@ -334,10 +334,9 @@
         </button>
       </div>
       <p class="trip-policy">
-        可查询市内铁路、跨城市域铁路与城际铁路。总距离包括乘车里程与有数据的站内换乘距离。<br /><span
+        推荐路线兼顾距离和换乘。每次换乘按额外 <span data-transfer-penalty></span> km 比较，显示里程仅含乘车和已知站台间距。<br /><span
           lang="en"
-          >Search urban, cross-city regional and intercity rail services. Total distance includes the
-          rail journey and mapped platform transfers.</span
+          >The recommended route weighs each transfer as an extra <span data-transfer-penalty></span> km. Displayed distances include the rail journey and mapped platform transfers only.</span
         >
       </p>
       <form id="trip-form" novalidate>
@@ -377,11 +376,18 @@
         <fieldset class="trip-preference">
           <legend>路径偏好 · Route preference</legend>
           <label
+            ><input type="radio" name="preference" value="balanced" checked /><span
+              class="ui-label"
+              >推荐路线<span class="english-name" lang="en"
+                >Recommended</span
+              ></span
+            ></label
+          >
+          <label
             ><input
               type="radio"
               name="preference"
               value="distance"
-              checked
             /><span class="ui-label"
               >距离最短<span class="english-name" lang="en"
                 >Shortest distance</span

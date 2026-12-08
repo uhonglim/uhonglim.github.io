@@ -54,11 +54,16 @@
     }
     function add(type, id, zh, record, region="", line=null, serviceAreas=[]) {
       if (!record?.fullRoman) return;
-      const keys=[zh,type==="line" ? id : "",record.legacyId,record.fullRoman,record.fullTones,record.fullRomanTones,record.designedTones,record.en,record.tones,...(record.aliases || []),...(record.officialAliases || []),...(record.legacyAliases || [])].filter(Boolean).map(fold);
-      const codes = line ? [...new Set([id,...line.legacyCodes])] : [];
+      const keys=[zh,record.legacyId,record.fullRoman,record.fullTones,record.fullRomanTones,record.designedTones,record.en,record.tones,...(record.aliases || []),...(record.officialAliases || []),...(record.legacyAliases || [])].filter(Boolean).map(fold);
+      const codes = line ? [...new Set([id,...(line.legacyCodes || []),...(record.legacyCodes || []),record.legacyId].filter(Boolean))] : [];
+      const codeKeys = codes.map(fold);
+      const names = keys.filter(key => !codeKeys.includes(key));
+      for (const code of codeKeys) {
+        for (const name of names) keys.push(code+name, name+code);
+      }
       const group = line ? line.id[0] : "";
       const groupLabel = groups.get(group);
-      keys.push(...codes.map(fold), ...serviceAreas.map(area => fold(areaName(area))));
+      keys.push(...codeKeys, ...serviceAreas.map(area => fold(areaName(area))));
       if (groupLabel) keys.push(...groupLabel.map(fold));
       if (record.context)
         keys.push(fold(zh+" "+record.context.zh), fold(record.en+" "+record.context.en));
@@ -107,6 +112,7 @@
       }
       field("所在地 · Location",row.region && areaName(row.region));
       if (row.groupLabel) field("线路分组 · Line group",row.groupLabel.join(" · "));
+      if (row.codes.length > 1) field("旧图编号 · Earlier atlas codes",row.codes.slice(1));
       if (row.type==="line" || row.serviceAreas.some(area => area !== row.region)) {
         field("服务区域 · Service area",row.serviceAreas.map(areaName).join(" / "));
       }

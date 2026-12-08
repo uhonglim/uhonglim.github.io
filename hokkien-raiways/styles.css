@@ -1660,6 +1660,23 @@ body.research-page {
 .trip-preference [lang="en"] {
   color: var(--muted);
 }
+.trip-alternative {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--wash);
+  color: var(--brand);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.trip-alternative:hover,
+.trip-alternative:focus-visible {
+  background: var(--brand-tint);
+}
 .journey-distances {
   margin: 10px 0;
   padding: 8px 0;

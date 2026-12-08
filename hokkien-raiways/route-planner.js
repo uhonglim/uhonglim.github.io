@@ -139,10 +139,13 @@ window.MetroPlanner = (() => {
 
   // Integer micrometres allow exact comparisons and reproducible ties.
   const distanceUnits = km => Math.round(km * 1e9);
+  const transferPenaltyKm = 3;
+  const transferPenaltyUnits = distanceUnits(transferPenaltyKm);
 
   function compare(a, b, preference) {
     const distance = a.units - b.units;
     const changes = a.changes - b.changes;
+    if (preference === "balanced") return distance + changes * transferPenaltyUnits || changes;
     return preference === "transfers" ? changes || distance : distance || changes;
   }
 
@@ -279,7 +282,7 @@ window.MetroPlanner = (() => {
 
     function find(startId, endId, preference = "distance") {
       if (!atStation.has(startId) || !atStation.has(endId)) return null;
-      if (preference !== "transfers") preference = "distance";
+      if (preference !== "transfers" && preference !== "balanced") preference = "distance";
       // This graph is bidirectional. Resolve equally good itineraries once in
       // a stable orientation so reversing a query reverses the actual stops.
       const backward = startId > endId;
@@ -289,7 +292,7 @@ window.MetroPlanner = (() => {
       const frontier = new Set(atStation.get(origin).values());
       for (const state of frontier) labels.set(state, { changes: 0, units: 0 });
       // Boarding the first service and alighting at the destination are free.
-      // Both objectives use non-negative rail and same-station transfer edges.
+      // All objectives use non-negative rail and same-station transfer edges.
       while (frontier.size) {
         let current;
         for (const state of frontier) {
@@ -316,5 +319,5 @@ window.MetroPlanner = (() => {
     }
     return { find };
   }
-  return { create };
+  return { create, transferPenaltyKm };
 })();
