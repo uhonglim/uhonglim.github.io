@@ -1,0 +1,2113 @@
+{
+  "baseCommit": "69420ca",
+  "baselineNetwork": "0bdd4fa227615d2a447fa493fb5ef9352fd2181fe54bd607d61ee6038060e233",
+  "networkSha256": "c47a3aea3f2d1c93d5549cfbac100874aace148b90495bd150231094f59efc2a",
+  "baselinePlanner": "8e1351ca4bd48490851cbaaf7ee7fc16031b14901024a12a3287a133a2cfbbb4",
+  "currentPlanner": "1631c9d45d427208cb27af10744913e8a88b944cfbb6d4831405358df6f95827",
+  "changedLines": [
+    "K1"
+  ],
+  "method": {
+    "pairs": "Unordered, connected pairs between the same R5 stations. All 73 R5 Amoy Island stations, including five K1 stations. Regional comparison uses all 307 R5 stations.",
+    "balanced": "Rail km + modeled station-transfer walking km + 3 equivalent km per change; ties prefer fewer changes. Not travel time.",
+    "publishedRecommendation": "publishedIslandBalanced and publishedNationalBalanced use the production map and planner. On Amoy Island alone prefer the minimum-change option when it uses fewer transfers and adds at most min(4 km, 35% of the previously recommended trip distance). better/worse always denote movement in the fixed R5 scoring formula. island.balanced and national.balanced isolate the new physical network using the fixed R5 preference.",
+    "transfers": "Minimize transfers, then minimize rail plus modeled walking distance.",
+    "originWeights": "R5 WorldPop 2025 residents within 800 m on modeled public walkable streets, allocated once to their nearest island station on the street network. Each origin's other 72 destinations are equally likely. No commute matrix, passenger counts or job weighting.",
+    "geography": "WGS84 to UTM 50N, Shapely. Compare all line centrelines against four paved runway footprints. Self-intersection is tested for each changed line segment and the complete ordered centreline. The centreline test does not establish vertical alignment, geological feasibility, airport approval or platform passage lengths."
+  },
+  "originPopulation": {
+    "residents": 1114771.290123,
+    "stationResidents": {
+      "a1-lighthouse": 4032.41739320755,
+      "k1-east": 17621.63503932953,
+      "k1-lian": 13043.55265390873,
+      "k1-long": 12797.289411323145,
+      "k1-qian": 23811.397262573242,
+      "k1-wo": 15682.548988342285,
+      "new-cruise": 9027.273121871054,
+      "new-first": 15601.660046577454,
+      "p01": 13755.240020751953,
+      "p02": 19404.058913230896,
+      "p03": 12757.994499206543,
+      "p04": 18985.5565032959,
+      "p05": 25963.85120201111,
+      "p06": 6133.865845918655,
+      "p06n": 15775.333351135254,
+      "p07": 16869.49047088623,
+      "p08": 14845.134078979492,
+      "p08n": 24808.621978759766,
+      "p09": 10647.475601196289,
+      "p10": 13454.821884155273,
+      "p11": 3430.8364551067352,
+      "p25": 6220.848218038678,
+      "p28": 14067.241905212402,
+      "p29": 16425.16859436035,
+      "p30": 9533.276080608368,
+      "p31": 16965.66683959961,
+      "p32": 15397.346694946289,
+      "p33": 9053.378778457642,
+      "tw-changhe": 26862.073585510254,
+      "tw-haotou": 14122.13838815689,
+      "tw-huasheng": 37147.65574645996,
+      "tw-inno": 11761.377368927002,
+      "twc1": 3515.692696094513,
+      "twc2": 14025.032266616821,
+      "twc3": 14579.555652737617,
+      "twc4": 16353.132250785828,
+      "twc5": 12376.932388305664,
+      "twc6": 22955.40234375,
+      "twe1": 13396.98605632782,
+      "twe2": 11582.965635299683,
+      "twe3": 6145.163998126984,
+      "twe4": 3324.723819732666,
+      "twe5": 4924.174432754517,
+      "twe6": 4439.649215698242,
+      "xap-gaoqi-t3": 10800.07187461853,
+      "xap-gaoqi-t4": 694.0487667396665,
+      "xap-wuyuan-school": 11852.306883014739,
+      "xi01": 21249.860969543457,
+      "xi02": 32541.54278564453,
+      "xi03": 35356.8617477417,
+      "xi04": 24152.71848797798,
+      "xi05": 27517.676076889038,
+      "xi06": 18985.265350341797,
+      "xi07": 20517.031288146973,
+      "xi08": 17748.556774139404,
+      "xi09": 30757.54750442505,
+      "xi10": 7882.777570724487,
+      "xi11": 11185.413227081299,
+      "xm02": 19131.242361068726,
+      "xm03": 1882.542869567871,
+      "xm09": 21381.615478515625,
+      "xm10": 13406.410690307617,
+      "xm11": 8715.94596862793,
+      "xm14": 11066.054341777926,
+      "y01": 24128.035270690918,
+      "y02": 8088.173614501953,
+      "y03": 19419.49627304077,
+      "y04": 14125.185184951872,
+      "y05": 16880.287893295288,
+      "y06": 17281.251216888428,
+      "y07": 25349.793197631836,
+      "y08": 21747.632125854492,
+      "y09": 7300.306651234627
+    },
+    "inputSha256": {
+      "national-population.npz": "3590407e5bd39ef2c5da9a01c77034b42f4bd1398dd11f6452d7b92d47f80e7f",
+      "streets.zip": "b01f904776e62f03f4bcf2c2a325ea09a1559a155afd8e768511214316122c71",
+      "kinmen-street.npz": "2798577832dbce6fe5c044cd268b47aedf00cdacc88f4bea313996b02ba7292e"
+    }
+  },
+  "gis": {
+    "runwaySha256": "1969299df4ad72bb16ff6253db0df051a0d8bb93a77a7c8aea5f40eaa9c5c4f0",
+    "before": {
+      "lineRunwayPairs": 76,
+      "pavementIntersections": [],
+      "changedLineGeometry": {
+        "K1": {
+          "runwayClearanceM": {
+            "厦门高崎": 6128.4,
+            "厦门翔安": 8693.7,
+            "金门尚义": 366.4,
+            "泉州晋江": 41850
+          },
+          "sectionSelfIntersections": [],
+          "wholeOrderedCentrelineSimple": false,
+          "largestSectionJoinGapM": 0
+        }
+      }
+    },
+    "after": {
+      "lineRunwayPairs": 76,
+      "pavementIntersections": [],
+      "changedLineGeometry": {
+        "K1": {
+          "runwayClearanceM": {
+            "厦门高崎": 6128.4,
+            "厦门翔安": 8693.7,
+            "金门尚义": 366.4,
+            "泉州晋江": 41850
+          },
+          "sectionSelfIntersections": [],
+          "wholeOrderedCentrelineSimple": false,
+          "largestSectionJoinGapM": 0
+        }
+      }
+    }
+  },
+  "island": {
+    "balanced": {
+      "pairs": 2628,
+      "better": 102,
+      "worse": 0,
+      "unchanged": 2526,
+      "fewerChanges": 49,
+      "moreChanges": 12,
+      "shorter": 94,
+      "longer": 8,
+      "before": {
+        "transferCount": {
+          "0": 689,
+          "1": 1517,
+          "2": 417,
+          "3": 5
+        },
+        "originWeightedPercentage": {
+          "0": 26.0155,
+          "1": 57.705581,
+          "2": 16.13397,
+          "3": 0.144949
+        },
+        "totalKm": 22039.713766,
+        "maxTransfers": 3
+      },
+      "after": {
+        "transferCount": {
+          "0": 705,
+          "1": 1534,
+          "2": 384,
+          "3": 5
+        },
+        "originWeightedPercentage": {
+          "0": 26.924588,
+          "1": 58.534443,
+          "2": 14.396021,
+          "3": 0.144949
+        },
+        "totalKm": 21777.48046,
+        "maxTransfers": 3
+      },
+      "tripExamples": {
+        "k1-east/twc1": {
+          "from": "东芳山庄",
+          "to": "东渡海山路",
+          "before": {
+            "railKm": 11.182417,
+            "modeledWalkKm": 0.027298,
+            "totalKm": 11.209716,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A4",
+              "A2"
+            ],
+            "changeStations": [
+              "y07",
+              "p30"
+            ]
+          },
+          "after": {
+            "railKm": 11.182417,
+            "modeledWalkKm": 0.027298,
+            "totalKm": 11.209716,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A4",
+              "A2"
+            ],
+            "changeStations": [
+              "y07",
+              "p30"
+            ]
+          }
+        },
+        "k1-lian/new-first": {
+          "from": "莲坂",
+          "to": "第一码头",
+          "before": {
+            "railKm": 10.853997,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 10.889949,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A1",
+              "A5"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n"
+            ]
+          },
+          "after": {
+            "railKm": 6.466587,
+            "modeledWalkKm": 0.09,
+            "totalKm": 6.556587,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A5"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "k1-lian/xap-wuyuan-school": {
+          "from": "莲坂",
+          "to": "五缘学村",
+          "before": {
+            "railKm": 11.754681,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 11.790633,
+            "changes": 3,
+            "lines": [
+              "K1",
+              "A1",
+              "A5",
+              "A4"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n",
+              "xi11"
+            ]
+          },
+          "after": {
+            "railKm": 11.754681,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 11.790633,
+            "changes": 3,
+            "lines": [
+              "K1",
+              "A1",
+              "A5",
+              "A4"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n",
+              "xi11"
+            ]
+          }
+        },
+        "k1-wo/new-cruise": {
+          "from": "卧龙晓城",
+          "to": "邮轮中心",
+          "before": {
+            "railKm": 15.463723,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 15.499675,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A1",
+              "A5"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n"
+            ]
+          },
+          "after": {
+            "railKm": 11.076313,
+            "modeledWalkKm": 0.09,
+            "totalKm": 11.166313,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A5"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "new-first/p32": {
+          "from": "第一码头",
+          "to": "软件园二期南门",
+          "before": {
+            "railKm": 14.437417,
+            "modeledWalkKm": 0,
+            "totalKm": 14.437417,
+            "changes": 1,
+            "lines": [
+              "A5",
+              "A2"
+            ],
+            "changeStations": [
+              "p28"
+            ]
+          },
+          "after": {
+            "railKm": 13.018123,
+            "modeledWalkKm": 0.09,
+            "totalKm": 13.108123,
+            "changes": 1,
+            "lines": [
+              "A5",
+              "K1"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "p05/p32": {
+          "from": "厦门火车站",
+          "to": "软件园二期南门",
+          "before": {
+            "railKm": 7.698576,
+            "modeledWalkKm": 0,
+            "totalKm": 7.698576,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          },
+          "after": {
+            "railKm": 7.698576,
+            "modeledWalkKm": 0,
+            "totalKm": 7.698576,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          }
+        },
+        "p05/y07": {
+          "from": "厦门火车站",
+          "to": "洪文",
+          "before": {
+            "railKm": 5.044842,
+            "modeledWalkKm": 0,
+            "totalKm": 5.044842,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          },
+          "after": {
+            "railKm": 5.044842,
+            "modeledWalkKm": 0,
+            "totalKm": 5.044842,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          }
+        }
+      },
+      "origins": {
+        "a1-lighthouse": {
+          "name": "五通灯塔公园",
+          "oldTwoOrMore": 7,
+          "newTwoOrMore": 7
+        },
+        "k1-east": {
+          "name": "东芳山庄",
+          "oldTwoOrMore": 27,
+          "newTwoOrMore": 20
+        },
+        "k1-lian": {
+          "name": "莲坂",
+          "oldTwoOrMore": 31,
+          "newTwoOrMore": 24
+        },
+        "k1-long": {
+          "name": "龙山桥",
+          "oldTwoOrMore": 29,
+          "newTwoOrMore": 22
+        },
+        "k1-qian": {
+          "name": "前埔路",
+          "oldTwoOrMore": 18,
+          "newTwoOrMore": 12
+        },
+        "k1-wo": {
+          "name": "卧龙晓城",
+          "oldTwoOrMore": 27,
+          "newTwoOrMore": 20
+        },
+        "new-cruise": {
+          "name": "邮轮中心",
+          "oldTwoOrMore": 15,
+          "newTwoOrMore": 15
+        },
+        "new-first": {
+          "name": "第一码头",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "p01": {
+          "name": "厦大西门",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "p02": {
+          "name": "镇海路",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "p03": {
+          "name": "开元",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "p04": {
+          "name": "金榜西",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "p05": {
+          "name": "厦门火车站",
+          "oldTwoOrMore": 3,
+          "newTwoOrMore": 3
+        },
+        "p06": {
+          "name": "明发广场",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 8
+        },
+        "p06n": {
+          "name": "嘉莲",
+          "oldTwoOrMore": 3,
+          "newTwoOrMore": 3
+        },
+        "p07": {
+          "name": "吕厝",
+          "oldTwoOrMore": 2,
+          "newTwoOrMore": 2
+        },
+        "p08": {
+          "name": "SM城市广场",
+          "oldTwoOrMore": 4,
+          "newTwoOrMore": 4
+        },
+        "p08n": {
+          "name": "塘边",
+          "oldTwoOrMore": 6,
+          "newTwoOrMore": 6
+        },
+        "p09": {
+          "name": "马垅",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p10": {
+          "name": "高殿",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p11": {
+          "name": "高崎渔港",
+          "oldTwoOrMore": 4,
+          "newTwoOrMore": 4
+        },
+        "p25": {
+          "name": "东渡海上世界",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 9
+        },
+        "p28": {
+          "name": "江头",
+          "oldTwoOrMore": 1,
+          "newTwoOrMore": 1
+        },
+        "p29": {
+          "name": "金尚",
+          "oldTwoOrMore": 9,
+          "newTwoOrMore": 9
+        },
+        "p30": {
+          "name": "蔡塘",
+          "oldTwoOrMore": 2,
+          "newTwoOrMore": 2
+        },
+        "p31": {
+          "name": "岭兜",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p32": {
+          "name": "软件园二期南门",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p33": {
+          "name": "观音山商务区",
+          "oldTwoOrMore": 1,
+          "newTwoOrMore": 1
+        },
+        "tw-changhe": {
+          "name": "长河路",
+          "oldTwoOrMore": 20,
+          "newTwoOrMore": 20
+        },
+        "tw-haotou": {
+          "name": "濠头",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "tw-huasheng": {
+          "name": "湖里大道",
+          "oldTwoOrMore": 20,
+          "newTwoOrMore": 20
+        },
+        "tw-inno": {
+          "name": "创新产业园",
+          "oldTwoOrMore": 14,
+          "newTwoOrMore": 14
+        },
+        "twc1": {
+          "name": "东渡海山路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twc2": {
+          "name": "建业路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twc3": {
+          "name": "市府湖滨中路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twc4": {
+          "name": "筼筜体育中心",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twc5": {
+          "name": "育秀东路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twc6": {
+          "name": "屿后南里",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "twe1": {
+          "name": "何厝",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe2": {
+          "name": "东宅",
+          "oldTwoOrMore": 1,
+          "newTwoOrMore": 1
+        },
+        "twe3": {
+          "name": "两岸金融中心",
+          "oldTwoOrMore": 4,
+          "newTwoOrMore": 4
+        },
+        "twe4": {
+          "name": "五通东",
+          "oldTwoOrMore": 4,
+          "newTwoOrMore": 4
+        },
+        "twe5": {
+          "name": "五缘湾湿地公园",
+          "oldTwoOrMore": 24,
+          "newTwoOrMore": 24
+        },
+        "twe6": {
+          "name": "钟宅",
+          "oldTwoOrMore": 33,
+          "newTwoOrMore": 33
+        },
+        "xap-gaoqi-t3": {
+          "name": "高崎机场T3",
+          "oldTwoOrMore": 21,
+          "newTwoOrMore": 21
+        },
+        "xap-gaoqi-t4": {
+          "name": "高崎机场T4",
+          "oldTwoOrMore": 23,
+          "newTwoOrMore": 23
+        },
+        "xap-wuyuan-school": {
+          "name": "五缘学村",
+          "oldTwoOrMore": 34,
+          "newTwoOrMore": 34
+        },
+        "xi01": {
+          "name": "鹭江轮渡",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 4
+        },
+        "xi02": {
+          "name": "思北",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 4
+        },
+        "xi03": {
+          "name": "禾祥西路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 7
+        },
+        "xi04": {
+          "name": "湖滨中路",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 8
+        },
+        "xi05": {
+          "name": "滨东",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "xi06": {
+          "name": "莲景里",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "xi07": {
+          "name": "莲花北",
+          "oldTwoOrMore": 11,
+          "newTwoOrMore": 11
+        },
+        "xi08": {
+          "name": "园山",
+          "oldTwoOrMore": 9,
+          "newTwoOrMore": 9
+        },
+        "xi09": {
+          "name": "枋湖路",
+          "oldTwoOrMore": 9,
+          "newTwoOrMore": 9
+        },
+        "xi10": {
+          "name": "禾山高新园",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 12
+        },
+        "xi11": {
+          "name": "五缘湾",
+          "oldTwoOrMore": 6,
+          "newTwoOrMore": 6
+        },
+        "xm02": {
+          "name": "华侨博物院",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "xm03": {
+          "name": "嘉园路",
+          "oldTwoOrMore": 2,
+          "newTwoOrMore": 2
+        },
+        "xm09": {
+          "name": "中山公园南门",
+          "oldTwoOrMore": 8,
+          "newTwoOrMore": 10
+        },
+        "xm10": {
+          "name": "古地石",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm11": {
+          "name": "后社",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 12
+        },
+        "xm14": {
+          "name": "明发新城",
+          "oldTwoOrMore": 24,
+          "newTwoOrMore": 22
+        },
+        "y01": {
+          "name": "新丰路",
+          "oldTwoOrMore": 21,
+          "newTwoOrMore": 21
+        },
+        "y02": {
+          "name": "安兜",
+          "oldTwoOrMore": 13,
+          "newTwoOrMore": 13
+        },
+        "y03": {
+          "name": "坂上尚忠",
+          "oldTwoOrMore": 2,
+          "newTwoOrMore": 2
+        },
+        "y04": {
+          "name": "双十枋湖",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 5
+        },
+        "y05": {
+          "name": "金湖路",
+          "oldTwoOrMore": 4,
+          "newTwoOrMore": 4
+        },
+        "y06": {
+          "name": "金山小学",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 12
+        },
+        "y07": {
+          "name": "洪文",
+          "oldTwoOrMore": 16,
+          "newTwoOrMore": 11
+        },
+        "y08": {
+          "name": "前埔",
+          "oldTwoOrMore": 24,
+          "newTwoOrMore": 22
+        },
+        "y09": {
+          "name": "会展中心",
+          "oldTwoOrMore": 24,
+          "newTwoOrMore": 22
+        }
+      }
+    },
+    "transfers": {
+      "pairs": 2628,
+      "better": 123,
+      "worse": 0,
+      "unchanged": 2505,
+      "fewerChanges": 66,
+      "moreChanges": 0,
+      "shorter": 88,
+      "longer": 35,
+      "before": {
+        "transferCount": {
+          "0": 788,
+          "1": 1780,
+          "2": 60,
+          "3": 0
+        },
+        "originWeightedPercentage": {
+          "0": 28.8375,
+          "1": 68.294235,
+          "2": 2.868265,
+          "3": 0
+        },
+        "totalKm": 25066.789418,
+        "maxTransfers": 2
+      },
+      "after": {
+        "transferCount": {
+          "0": 804,
+          "1": 1824,
+          "2": 0,
+          "3": 0
+        },
+        "originWeightedPercentage": {
+          "0": 29.746588,
+          "1": 70.253412,
+          "2": 0,
+          "3": 0
+        },
+        "totalKm": 24964.886432,
+        "maxTransfers": 1
+      },
+      "tripExamples": {
+        "k1-east/twc1": {
+          "from": "东芳山庄",
+          "to": "东渡海山路",
+          "before": {
+            "railKm": 15.729111,
+            "modeledWalkKm": 0.014,
+            "totalKm": 15.743111,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A2"
+            ],
+            "changeStations": [
+              "p32"
+            ]
+          },
+          "after": {
+            "railKm": 15.729111,
+            "modeledWalkKm": 0.014,
+            "totalKm": 15.743111,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A2"
+            ],
+            "changeStations": [
+              "p32"
+            ]
+          }
+        },
+        "k1-lian/new-first": {
+          "from": "莲坂",
+          "to": "第一码头",
+          "before": {
+            "railKm": 10.853997,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 10.889949,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A1",
+              "A5"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n"
+            ]
+          },
+          "after": {
+            "railKm": 6.466587,
+            "modeledWalkKm": 0.09,
+            "totalKm": 6.556587,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A5"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "k1-lian/xap-wuyuan-school": {
+          "from": "莲坂",
+          "to": "五缘学村",
+          "before": {
+            "railKm": 23.580881,
+            "modeledWalkKm": 0.027298,
+            "totalKm": 23.60818,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A4"
+            ],
+            "changeStations": [
+              "y07"
+            ]
+          },
+          "after": {
+            "railKm": 23.580881,
+            "modeledWalkKm": 0.027298,
+            "totalKm": 23.60818,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A4"
+            ],
+            "changeStations": [
+              "y07"
+            ]
+          }
+        },
+        "k1-wo/new-cruise": {
+          "from": "卧龙晓城",
+          "to": "邮轮中心",
+          "before": {
+            "railKm": 15.463723,
+            "modeledWalkKm": 0.035952,
+            "totalKm": 15.499675,
+            "changes": 2,
+            "lines": [
+              "K1",
+              "A1",
+              "A5"
+            ],
+            "changeStations": [
+              "p05",
+              "p06n"
+            ]
+          },
+          "after": {
+            "railKm": 11.076313,
+            "modeledWalkKm": 0.09,
+            "totalKm": 11.166313,
+            "changes": 1,
+            "lines": [
+              "K1",
+              "A5"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "new-first/p32": {
+          "from": "第一码头",
+          "to": "软件园二期南门",
+          "before": {
+            "railKm": 14.437417,
+            "modeledWalkKm": 0,
+            "totalKm": 14.437417,
+            "changes": 1,
+            "lines": [
+              "A5",
+              "A2"
+            ],
+            "changeStations": [
+              "p28"
+            ]
+          },
+          "after": {
+            "railKm": 13.018123,
+            "modeledWalkKm": 0.09,
+            "totalKm": 13.108123,
+            "changes": 1,
+            "lines": [
+              "A5",
+              "K1"
+            ],
+            "changeStations": [
+              "xi01"
+            ]
+          }
+        },
+        "p05/p32": {
+          "from": "厦门火车站",
+          "to": "软件园二期南门",
+          "before": {
+            "railKm": 7.698576,
+            "modeledWalkKm": 0,
+            "totalKm": 7.698576,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          },
+          "after": {
+            "railKm": 7.698576,
+            "modeledWalkKm": 0,
+            "totalKm": 7.698576,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          }
+        },
+        "p05/y07": {
+          "from": "厦门火车站",
+          "to": "洪文",
+          "before": {
+            "railKm": 5.044842,
+            "modeledWalkKm": 0,
+            "totalKm": 5.044842,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          },
+          "after": {
+            "railKm": 5.044842,
+            "modeledWalkKm": 0,
+            "totalKm": 5.044842,
+            "changes": 0,
+            "lines": [
+              "K1"
+            ],
+            "changeStations": []
+          }
+        }
+      },
+      "origins": {
+        "a1-lighthouse": {
+          "name": "五通灯塔公园",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "k1-east": {
+          "name": "东芳山庄",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 0
+        },
+        "k1-lian": {
+          "name": "莲坂",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 0
+        },
+        "k1-long": {
+          "name": "龙山桥",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 0
+        },
+        "k1-qian": {
+          "name": "前埔路",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 0
+        },
+        "k1-wo": {
+          "name": "卧龙晓城",
+          "oldTwoOrMore": 12,
+          "newTwoOrMore": 0
+        },
+        "new-cruise": {
+          "name": "邮轮中心",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "new-first": {
+          "name": "第一码头",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "p01": {
+          "name": "厦大西门",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p02": {
+          "name": "镇海路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p03": {
+          "name": "开元",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p04": {
+          "name": "金榜西",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p05": {
+          "name": "厦门火车站",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p06": {
+          "name": "明发广场",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p06n": {
+          "name": "嘉莲",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p07": {
+          "name": "吕厝",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p08": {
+          "name": "SM城市广场",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p08n": {
+          "name": "塘边",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p09": {
+          "name": "马垅",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p10": {
+          "name": "高殿",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p11": {
+          "name": "高崎渔港",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p25": {
+          "name": "东渡海上世界",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p28": {
+          "name": "江头",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p29": {
+          "name": "金尚",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p30": {
+          "name": "蔡塘",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p31": {
+          "name": "岭兜",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p32": {
+          "name": "软件园二期南门",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "p33": {
+          "name": "观音山商务区",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "tw-changhe": {
+          "name": "长河路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "tw-haotou": {
+          "name": "濠头",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "tw-huasheng": {
+          "name": "湖里大道",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "tw-inno": {
+          "name": "创新产业园",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc1": {
+          "name": "东渡海山路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc2": {
+          "name": "建业路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc3": {
+          "name": "市府湖滨中路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc4": {
+          "name": "筼筜体育中心",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc5": {
+          "name": "育秀东路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twc6": {
+          "name": "屿后南里",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe1": {
+          "name": "何厝",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe2": {
+          "name": "东宅",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe3": {
+          "name": "两岸金融中心",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe4": {
+          "name": "五通东",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe5": {
+          "name": "五缘湾湿地公园",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "twe6": {
+          "name": "钟宅",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xap-gaoqi-t3": {
+          "name": "高崎机场T3",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xap-gaoqi-t4": {
+          "name": "高崎机场T4",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xap-wuyuan-school": {
+          "name": "五缘学村",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xi01": {
+          "name": "鹭江轮渡",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi02": {
+          "name": "思北",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi03": {
+          "name": "禾祥西路",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi04": {
+          "name": "湖滨中路",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi05": {
+          "name": "滨东",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi06": {
+          "name": "莲景里",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi07": {
+          "name": "莲花北",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi08": {
+          "name": "园山",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi09": {
+          "name": "枋湖路",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi10": {
+          "name": "禾山高新园",
+          "oldTwoOrMore": 5,
+          "newTwoOrMore": 0
+        },
+        "xi11": {
+          "name": "五缘湾",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm02": {
+          "name": "华侨博物院",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm03": {
+          "name": "嘉园路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm09": {
+          "name": "中山公园南门",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm10": {
+          "name": "古地石",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm11": {
+          "name": "后社",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "xm14": {
+          "name": "明发新城",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y01": {
+          "name": "新丰路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y02": {
+          "name": "安兜",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y03": {
+          "name": "坂上尚忠",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y04": {
+          "name": "双十枋湖",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y05": {
+          "name": "金湖路",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y06": {
+          "name": "金山小学",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y07": {
+          "name": "洪文",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y08": {
+          "name": "前埔",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        },
+        "y09": {
+          "name": "会展中心",
+          "oldTwoOrMore": 0,
+          "newTwoOrMore": 0
+        }
+      }
+    }
+  },
+  "national": {
+    "balanced": {
+      "pairs": 46971,
+      "better": 437,
+      "worse": 0,
+      "unchanged": 46534,
+      "fewerChanges": 101,
+      "moreChanges": 12,
+      "shorter": 407,
+      "longer": 30,
+      "before": {
+        "transferCount": {
+          "0": 4396,
+          "1": 12909,
+          "2": 13893,
+          "3": 10766,
+          "4": 3960,
+          "5": 949,
+          "6": 81,
+          "7": 17
+        },
+        "totalKm": 3003545.329389,
+        "maxTransfers": 7
+      },
+      "after": {
+        "transferCount": {
+          "0": 4432,
+          "1": 12956,
+          "2": 13812,
+          "3": 10764,
+          "4": 3960,
+          "5": 949,
+          "6": 81,
+          "7": 17
+        },
+        "totalKm": 3002998.555178,
+        "maxTransfers": 7
+      }
+    },
+    "transfers": {
+      "pairs": 46971,
+      "better": 402,
+      "worse": 0,
+      "unchanged": 46569,
+      "fewerChanges": 186,
+      "moreChanges": 0,
+      "shorter": 277,
+      "longer": 125,
+      "before": {
+        "transferCount": {
+          "0": 4524,
+          "1": 16323,
+          "2": 16818,
+          "3": 8225,
+          "4": 1081
+        },
+        "totalKm": 3160740.599542,
+        "maxTransfers": 4
+      },
+      "after": {
+        "transferCount": {
+          "0": 4560,
+          "1": 16467,
+          "2": 16638,
+          "3": 8225,
+          "4": 1081
+        },
+        "totalKm": 3161152.544075,
+        "maxTransfers": 4
+      }
+    }
+  },
+  "publishedIslandBalanced": {
+    "pairs": 2628,
+    "better": 102,
+    "worse": 31,
+    "unchanged": 2495,
+    "fewerChanges": 80,
+    "moreChanges": 12,
+    "shorter": 94,
+    "longer": 39,
+    "before": {
+      "transferCount": {
+        "0": 689,
+        "1": 1517,
+        "2": 417,
+        "3": 5
+      },
+      "originWeightedPercentage": {
+        "0": 26.0155,
+        "1": 57.705581,
+        "2": 16.13397,
+        "3": 0.144949
+      },
+      "totalKm": 22039.713766,
+      "maxTransfers": 3
+    },
+    "after": {
+      "transferCount": {
+        "0": 709,
+        "1": 1557,
+        "2": 357,
+        "3": 5
+      },
+      "originWeightedPercentage": {
+        "0": 27.125786,
+        "1": 59.460352,
+        "2": 13.268913,
+        "3": 0.144949
+      },
+      "totalKm": 21883.588424,
+      "maxTransfers": 3
+    },
+    "tripExamples": {
+      "k1-east/twc1": {
+        "from": "东芳山庄",
+        "to": "东渡海山路",
+        "before": {
+          "railKm": 11.182417,
+          "modeledWalkKm": 0.027298,
+          "totalKm": 11.209716,
+          "changes": 2,
+          "lines": [
+            "K1",
+            "A4",
+            "A2"
+          ],
+          "changeStations": [
+            "y07",
+            "p30"
+          ]
+        },
+        "after": {
+          "railKm": 11.182417,
+          "modeledWalkKm": 0.027298,
+          "totalKm": 11.209716,
+          "changes": 2,
+          "lines": [
+            "K1",
+            "A4",
+            "A2"
+          ],
+          "changeStations": [
+            "y07",
+            "p30"
+          ]
+        }
+      },
+      "k1-lian/new-first": {
+        "from": "莲坂",
+        "to": "第一码头",
+        "before": {
+          "railKm": 10.853997,
+          "modeledWalkKm": 0.035952,
+          "totalKm": 10.889949,
+          "changes": 2,
+          "lines": [
+            "K1",
+            "A1",
+            "A5"
+          ],
+          "changeStations": [
+            "p05",
+            "p06n"
+          ]
+        },
+        "after": {
+          "railKm": 6.466587,
+          "modeledWalkKm": 0.09,
+          "totalKm": 6.556587,
+          "changes": 1,
+          "lines": [
+            "K1",
+            "A5"
+          ],
+          "changeStations": [
+            "xi01"
+          ]
+        }
+      },
+      "k1-lian/xap-wuyuan-school": {
+        "from": "莲坂",
+        "to": "五缘学村",
+        "before": {
+          "railKm": 11.754681,
+          "modeledWalkKm": 0.035952,
+          "totalKm": 11.790633,
+          "changes": 3,
+          "lines": [
+            "K1",
+            "A1",
+            "A5",
+            "A4"
+          ],
+          "changeStations": [
+            "p05",
+            "p06n",
+            "xi11"
+          ]
+        },
+        "after": {
+          "railKm": 11.754681,
+          "modeledWalkKm": 0.035952,
+          "totalKm": 11.790633,
+          "changes": 3,
+          "lines": [
+            "K1",
+            "A1",
+            "A5",
+            "A4"
+          ],
+          "changeStations": [
+            "p05",
+            "p06n",
+            "xi11"
+          ]
+        }
+      },
+      "k1-wo/new-cruise": {
+        "from": "卧龙晓城",
+        "to": "邮轮中心",
+        "before": {
+          "railKm": 15.463723,
+          "modeledWalkKm": 0.035952,
+          "totalKm": 15.499675,
+          "changes": 2,
+          "lines": [
+            "K1",
+            "A1",
+            "A5"
+          ],
+          "changeStations": [
+            "p05",
+            "p06n"
+          ]
+        },
+        "after": {
+          "railKm": 11.076313,
+          "modeledWalkKm": 0.09,
+          "totalKm": 11.166313,
+          "changes": 1,
+          "lines": [
+            "K1",
+            "A5"
+          ],
+          "changeStations": [
+            "xi01"
+          ]
+        }
+      },
+      "new-first/p32": {
+        "from": "第一码头",
+        "to": "软件园二期南门",
+        "before": {
+          "railKm": 14.437417,
+          "modeledWalkKm": 0,
+          "totalKm": 14.437417,
+          "changes": 1,
+          "lines": [
+            "A5",
+            "A2"
+          ],
+          "changeStations": [
+            "p28"
+          ]
+        },
+        "after": {
+          "railKm": 13.018123,
+          "modeledWalkKm": 0.09,
+          "totalKm": 13.108123,
+          "changes": 1,
+          "lines": [
+            "A5",
+            "K1"
+          ],
+          "changeStations": [
+            "xi01"
+          ]
+        }
+      },
+      "p05/p32": {
+        "from": "厦门火车站",
+        "to": "软件园二期南门",
+        "before": {
+          "railKm": 7.698576,
+          "modeledWalkKm": 0,
+          "totalKm": 7.698576,
+          "changes": 0,
+          "lines": [
+            "K1"
+          ],
+          "changeStations": []
+        },
+        "after": {
+          "railKm": 7.698576,
+          "modeledWalkKm": 0,
+          "totalKm": 7.698576,
+          "changes": 0,
+          "lines": [
+            "K1"
+          ],
+          "changeStations": []
+        }
+      },
+      "p05/y07": {
+        "from": "厦门火车站",
+        "to": "洪文",
+        "before": {
+          "railKm": 5.044842,
+          "modeledWalkKm": 0,
+          "totalKm": 5.044842,
+          "changes": 0,
+          "lines": [
+            "K1"
+          ],
+          "changeStations": []
+        },
+        "after": {
+          "railKm": 5.044842,
+          "modeledWalkKm": 0,
+          "totalKm": 5.044842,
+          "changes": 0,
+          "lines": [
+            "K1"
+          ],
+          "changeStations": []
+        }
+      }
+    },
+    "origins": {
+      "a1-lighthouse": {
+        "name": "五通灯塔公园",
+        "oldTwoOrMore": 7,
+        "newTwoOrMore": 7
+      },
+      "k1-east": {
+        "name": "东芳山庄",
+        "oldTwoOrMore": 27,
+        "newTwoOrMore": 20
+      },
+      "k1-lian": {
+        "name": "莲坂",
+        "oldTwoOrMore": 31,
+        "newTwoOrMore": 24
+      },
+      "k1-long": {
+        "name": "龙山桥",
+        "oldTwoOrMore": 29,
+        "newTwoOrMore": 22
+      },
+      "k1-qian": {
+        "name": "前埔路",
+        "oldTwoOrMore": 18,
+        "newTwoOrMore": 10
+      },
+      "k1-wo": {
+        "name": "卧龙晓城",
+        "oldTwoOrMore": 27,
+        "newTwoOrMore": 20
+      },
+      "new-cruise": {
+        "name": "邮轮中心",
+        "oldTwoOrMore": 15,
+        "newTwoOrMore": 12
+      },
+      "new-first": {
+        "name": "第一码头",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 11
+      },
+      "p01": {
+        "name": "厦大西门",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 8
+      },
+      "p02": {
+        "name": "镇海路",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 8
+      },
+      "p03": {
+        "name": "开元",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 8
+      },
+      "p04": {
+        "name": "金榜西",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 9
+      },
+      "p05": {
+        "name": "厦门火车站",
+        "oldTwoOrMore": 3,
+        "newTwoOrMore": 2
+      },
+      "p06": {
+        "name": "明发广场",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 7
+      },
+      "p06n": {
+        "name": "嘉莲",
+        "oldTwoOrMore": 3,
+        "newTwoOrMore": 3
+      },
+      "p07": {
+        "name": "吕厝",
+        "oldTwoOrMore": 2,
+        "newTwoOrMore": 2
+      },
+      "p08": {
+        "name": "SM城市广场",
+        "oldTwoOrMore": 4,
+        "newTwoOrMore": 4
+      },
+      "p08n": {
+        "name": "塘边",
+        "oldTwoOrMore": 6,
+        "newTwoOrMore": 6
+      },
+      "p09": {
+        "name": "马垅",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "p10": {
+        "name": "高殿",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "p11": {
+        "name": "高崎渔港",
+        "oldTwoOrMore": 4,
+        "newTwoOrMore": 3
+      },
+      "p25": {
+        "name": "东渡海上世界",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 9
+      },
+      "p28": {
+        "name": "江头",
+        "oldTwoOrMore": 1,
+        "newTwoOrMore": 1
+      },
+      "p29": {
+        "name": "金尚",
+        "oldTwoOrMore": 9,
+        "newTwoOrMore": 9
+      },
+      "p30": {
+        "name": "蔡塘",
+        "oldTwoOrMore": 2,
+        "newTwoOrMore": 2
+      },
+      "p31": {
+        "name": "岭兜",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "p32": {
+        "name": "软件园二期南门",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "p33": {
+        "name": "观音山商务区",
+        "oldTwoOrMore": 1,
+        "newTwoOrMore": 1
+      },
+      "tw-changhe": {
+        "name": "长河路",
+        "oldTwoOrMore": 20,
+        "newTwoOrMore": 20
+      },
+      "tw-haotou": {
+        "name": "濠头",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "tw-huasheng": {
+        "name": "湖里大道",
+        "oldTwoOrMore": 20,
+        "newTwoOrMore": 20
+      },
+      "tw-inno": {
+        "name": "创新产业园",
+        "oldTwoOrMore": 14,
+        "newTwoOrMore": 14
+      },
+      "twc1": {
+        "name": "东渡海山路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twc2": {
+        "name": "建业路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twc3": {
+        "name": "市府湖滨中路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twc4": {
+        "name": "筼筜体育中心",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twc5": {
+        "name": "育秀东路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twc6": {
+        "name": "屿后南里",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "twe1": {
+        "name": "何厝",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "twe2": {
+        "name": "东宅",
+        "oldTwoOrMore": 1,
+        "newTwoOrMore": 1
+      },
+      "twe3": {
+        "name": "两岸金融中心",
+        "oldTwoOrMore": 4,
+        "newTwoOrMore": 3
+      },
+      "twe4": {
+        "name": "五通东",
+        "oldTwoOrMore": 4,
+        "newTwoOrMore": 4
+      },
+      "twe5": {
+        "name": "五缘湾湿地公园",
+        "oldTwoOrMore": 24,
+        "newTwoOrMore": 24
+      },
+      "twe6": {
+        "name": "钟宅",
+        "oldTwoOrMore": 33,
+        "newTwoOrMore": 33
+      },
+      "xap-gaoqi-t3": {
+        "name": "高崎机场T3",
+        "oldTwoOrMore": 21,
+        "newTwoOrMore": 14
+      },
+      "xap-gaoqi-t4": {
+        "name": "高崎机场T4",
+        "oldTwoOrMore": 23,
+        "newTwoOrMore": 23
+      },
+      "xap-wuyuan-school": {
+        "name": "五缘学村",
+        "oldTwoOrMore": 34,
+        "newTwoOrMore": 26
+      },
+      "xi01": {
+        "name": "鹭江轮渡",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 2
+      },
+      "xi02": {
+        "name": "思北",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 2
+      },
+      "xi03": {
+        "name": "禾祥西路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 6
+      },
+      "xi04": {
+        "name": "湖滨中路",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 7
+      },
+      "xi05": {
+        "name": "滨东",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 12
+      },
+      "xi06": {
+        "name": "莲景里",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "xi07": {
+        "name": "莲花北",
+        "oldTwoOrMore": 11,
+        "newTwoOrMore": 11
+      },
+      "xi08": {
+        "name": "园山",
+        "oldTwoOrMore": 9,
+        "newTwoOrMore": 9
+      },
+      "xi09": {
+        "name": "枋湖路",
+        "oldTwoOrMore": 9,
+        "newTwoOrMore": 9
+      },
+      "xi10": {
+        "name": "禾山高新园",
+        "oldTwoOrMore": 12,
+        "newTwoOrMore": 12
+      },
+      "xi11": {
+        "name": "五缘湾",
+        "oldTwoOrMore": 6,
+        "newTwoOrMore": 6
+      },
+      "xm02": {
+        "name": "华侨博物院",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 8
+      },
+      "xm03": {
+        "name": "嘉园路",
+        "oldTwoOrMore": 2,
+        "newTwoOrMore": 2
+      },
+      "xm09": {
+        "name": "中山公园南门",
+        "oldTwoOrMore": 8,
+        "newTwoOrMore": 8
+      },
+      "xm10": {
+        "name": "古地石",
+        "oldTwoOrMore": 0,
+        "newTwoOrMore": 0
+      },
+      "xm11": {
+        "name": "后社",
+        "oldTwoOrMore": 12,
+        "newTwoOrMore": 12
+      },
+      "xm14": {
+        "name": "明发新城",
+        "oldTwoOrMore": 24,
+        "newTwoOrMore": 22
+      },
+      "y01": {
+        "name": "新丰路",
+        "oldTwoOrMore": 21,
+        "newTwoOrMore": 17
+      },
+      "y02": {
+        "name": "安兜",
+        "oldTwoOrMore": 13,
+        "newTwoOrMore": 13
+      },
+      "y03": {
+        "name": "坂上尚忠",
+        "oldTwoOrMore": 2,
+        "newTwoOrMore": 2
+      },
+      "y04": {
+        "name": "双十枋湖",
+        "oldTwoOrMore": 5,
+        "newTwoOrMore": 5
+      },
+      "y05": {
+        "name": "金湖路",
+        "oldTwoOrMore": 4,
+        "newTwoOrMore": 4
+      },
+      "y06": {
+        "name": "金山小学",
+        "oldTwoOrMore": 12,
+        "newTwoOrMore": 6
+      },
+      "y07": {
+        "name": "洪文",
+        "oldTwoOrMore": 16,
+        "newTwoOrMore": 11
+      },
+      "y08": {
+        "name": "前埔",
+        "oldTwoOrMore": 24,
+        "newTwoOrMore": 22
+      },
+      "y09": {
+        "name": "会展中心",
+        "oldTwoOrMore": 24,
+        "newTwoOrMore": 22
+      }
+    }
+  },
+  "publishedNationalBalanced": {
+    "pairs": 46971,
+    "better": 437,
+    "worse": 31,
+    "unchanged": 46503,
+    "fewerChanges": 132,
+    "moreChanges": 12,
+    "shorter": 407,
+    "longer": 61,
+    "before": {
+      "transferCount": {
+        "0": 4396,
+        "1": 12909,
+        "2": 13893,
+        "3": 10766,
+        "4": 3960,
+        "5": 949,
+        "6": 81,
+        "7": 17
+      },
+      "totalKm": 3003545.329389,
+      "maxTransfers": 7
+    },
+    "after": {
+      "transferCount": {
+        "0": 4436,
+        "1": 12979,
+        "2": 13785,
+        "3": 10764,
+        "4": 3960,
+        "5": 949,
+        "6": 81,
+        "7": 17
+      },
+      "totalKm": 3003104.663141,
+      "maxTransfers": 7
+    }
+  }
+}

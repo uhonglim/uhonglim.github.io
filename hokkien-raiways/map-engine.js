@@ -165,7 +165,9 @@ window.MetroMap = (() => {
       const paint=element('path',{...style,stroke:lineColor(l),'stroke-width':3.5,'pointer-events':'none'},group);
       const hit=element('path',{...style,stroke:'transparent','stroke-width':13,'pointer-events':'stroke',cursor:'pointer'},group);
       const title=element('title',{},group);
-      tracks.set(l.id,{group,outer,paint,hit,title});
+      const islandSegments=l.segments.filter((_,i)=>islandStops.has(l.stations[i])&&islandStops.has(l.stations[i+1]));
+      const islandPositions=islandSegments.flatMap(segment=>[.5,.35,.65,.2,.8,.1,.9,.425,.575].map(t=>project(...segment[Math.floor((segment.length-1)*t)])));
+      tracks.set(l.id,{group,outer,paint,hit,title,islandSegments,islandPositions});
     }
     const names=element('g',{'pointer-events':'none','font-family':'"PingFang SC","Microsoft YaHei",sans-serif','text-anchor':'start'},svg);
     const geography=placeNames.map(([name,lon,lat])=>{
@@ -271,7 +273,9 @@ window.MetroMap = (() => {
       const length=path.getTotalLength();
       const positions=Array.from({length:31},(_,i)=>(i+0.5)/31)
         .sort((a,b)=>Math.abs(a-.5)-Math.abs(b-.5)).map(t=>path.getPointAtLength(t*length));
-      const badge={node,positions};
+      element('title',{},node).textContent=line.id+' · '+lineName(line);
+      const islandPositions=tracks.get(line.id).islandPositions||[];
+      const badge={node,positions,islandPositions};
       railCodes.set(line.id,badge);
       return badge;
     }
@@ -493,7 +497,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=69420ca75da5').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=64849be66817').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -567,6 +571,18 @@ window.MetroMap = (() => {
         const t=tracks.get(l.id),focus=!!active?.has(l.id),mute=!!active&&!focus;
         const allowed=!services||services.has(l.id);
         set(t.group,'display',emptySelection||((state.island||state.rail)&&!allowed)?'none':'inline');
+        const islandDirectory=state.island&&!state.line&&!state.station;
+        if(islandDirectory&&allowed&&t.islandSegments.length&&!t.islandPaint) {
+          t.islandPaint=element('path',{d:t.islandSegments.map(surveyedPath).join(' '),
+            'data-island-section':l.id,'vector-effect':'non-scaling-stroke',stroke:lineColor(l),'pointer-events':'none'},t.group);
+          t.group.insertBefore(t.islandPaint,t.hit);
+        }
+        if(t.islandPaint) {
+          set(t.islandPaint,'display',islandDirectory?'inline':'none');
+          set(t.islandPaint,'stroke-width',l.id.startsWith('I')?2.4:3.6);
+        }
+        set(t.paint,'opacity',islandDirectory?.3:1);
+        set(t.outer,'opacity',islandDirectory?.55:1);
         set(t.hit,'pointer-events',allowed?'stroke':'none');
         set(t.group,'opacity',!allowed?.08:mute?.17:1);
         set(t.paint,'stroke-width',farRail?(focus?2.7:1.7):focus?5:3.7);
@@ -626,7 +642,9 @@ window.MetroMap = (() => {
           compactOverview ? s.overviewInterchange : focused || transfer || endpoint || ratio >= 1.6);
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
           const regionalHub=state.rail&&transfer&&s.lines.filter(id=>services?.has(id)).length>1;
-          labels.push({s,n,p,r,score:selected?100:regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10});
+          const islandHub=islandOverview&&transfer ? 70+s.lines.length*3+
+            (s.lines.includes('K1')?3:0)+(s.lines.includes('A1')?2:0)+(s.lines.includes('I4')?2:0) : 0;
+          labels.push({s,n,p,r,score:selected?100:islandHub|| (regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10)});
         }
       }
       const used=[];
@@ -654,8 +672,27 @@ window.MetroMap = (() => {
           }
         }
       }
+      function placeCodes() {
+        if(state.station||state.line||state.labels==='none'||!services)return;
+        const order=state.island?['A1','K1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
+        for(const id of order) {
+          const badge=regionalCode(lineById.get(id));
+          set(badge.node,'display','none');
+          for(const location of (state.island?badge.islandPositions:badge.positions)) {
+            const p=toScreen(location), box=[p.x-13,p.y-9,p.x+13,p.y+9];
+            if(!inside(box)||used.some(b=>hits(b,box))||stationBoxes.some(b=>hits(b,box)))continue;
+            set(badge.node,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
+            set(badge.node,'display','inline');used.push(box);break;
+          }
+        }
+      }
+      for(const badge of railCodes.values())set(badge.node,'display','none');
+      if(state.island)placeCodes();
+      const islandCaptionLimit=islandOverview&&state.labels==='auto'&&!state.station&&!state.line?(state.width<640?7:10):Infinity;
+      let captionCount=0;
       labels.sort((a,b)=>b.score-a.score||a.s.id.localeCompare(b.s.id));
       for(const {n,p,r,score} of labels){
+        if(captionCount>=islandCaptionLimit)break;
         const m=labelMetrics(n.caption,score===100?15:score>=70?12.5:11.5);
         const w=m.width,gap=r+4;
         const beside=p.y+(m.top-m.bottom)/2;
@@ -674,21 +711,9 @@ window.MetroMap = (() => {
           choice=[lx,ly,[lx-2,ly-m.top-1,lx+w+2,ly+m.bottom]];
         }
         if(!choice)continue;
-        used.push(choice[2]);placeLabel(n.caption,choice[0],choice[1],m);
+        used.push(choice[2]);placeLabel(n.caption,choice[0],choice[1],m);captionCount++;
       }
-      for(const badge of railCodes.values())set(badge.node,'display','none');
-      if(state.rail&&!state.station&&!state.line&&state.labels!=='none') {
-        for(const id of services) {
-          const badge=regionalCode(lineById.get(id));
-          set(badge.node,'display','none');
-          for(const location of badge.positions) {
-            const p=toScreen(location), box=[p.x-13,p.y-9,p.x+13,p.y+9];
-            if(!inside(box)||used.some(b=>hits(b,box))||stationBoxes.some(b=>hits(b,box)))continue;
-            set(badge.node,'transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
-            set(badge.node,'display','inline');used.push(box);break;
-          }
-        }
-      }
+      if(state.rail)placeCodes();
       for(const a of visibleNames){
         const p=toScreen(a.pos),reserved=reservedCities.includes(a),rect=areaBox(a,p);
         const hidden=!inside(rect)||(islandOverview&&!a.major)||(!useNationalLabels&&ratio>2.8)||

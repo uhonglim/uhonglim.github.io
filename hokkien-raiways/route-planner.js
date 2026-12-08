@@ -230,7 +230,9 @@ window.MetroPlanner = (() => {
     return !category || railTypes.has(category);
   }
 
-  function create(network) {
+  function create(network, {isIslandStation} = {}) {
+    const island = new Set(Object.entries(network.stations)
+      .filter(([, station]) => isIslandStation?.(station)).map(([id]) => id));
     const atStation = new Map();
     const services = new Map(network.lines.map(line => [line.id, line]));
     function stateFor(id, lineId, platform) {
@@ -287,7 +289,7 @@ window.MetroPlanner = (() => {
       }
     }
 
-    function find(startId, endId, preference = "distance") {
+    function search(startId, endId, preference) {
       if (!atStation.has(startId) || !atStation.has(endId)) return null;
       if (preference !== "transfers" && preference !== "balanced") preference = "distance";
       // This graph is bidirectional. Resolve equally good itineraries once in
@@ -324,6 +326,21 @@ window.MetroPlanner = (() => {
       }
       return null;
     }
+    function find(startId, endId, preference = "distance") {
+      const route = search(startId, endId, preference);
+      if (preference !== "balanced" || !route?.transferCount ||
+          !island.has(startId) || !island.has(endId)) return route;
+
+      const simpler = search(startId, endId, "transfers");
+      // Compare physical rail plus transfer-walk distance in both directions.
+      // The relative cap protects short trips; the absolute cap protects longer ones.
+      const extraKm = simpler.totalKm - route.totalKm;
+      if (simpler.transferCount < route.transferCount &&
+          extraKm <= Math.min(4, route.totalKm * 0.35) + 1e-9)
+        return {...simpler, preference};
+      return route;
+    }
+
     function fromLegs(legs, preference) {
       const path = [];
       let previous;

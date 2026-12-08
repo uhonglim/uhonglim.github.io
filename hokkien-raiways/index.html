@@ -13,10 +13,10 @@
     />
     <title>轨道交通图 · HOKKIEN RAIWAYS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=69420ca75da5" />
-    <script src="./map-engine.js?v=69420ca75da5" defer></script>
-    <script src="./route-planner.js?v=69420ca75da5" defer></script>
-    <script src="./ui.js?v=69420ca75da5" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=64849be66817" />
+    <script src="./map-engine.js?v=64849be66817" defer></script>
+    <script src="./route-planner.js?v=64849be66817" defer></script>
+    <script src="./ui.js?v=64849be66817" defer></script>
   </head>
   <body>
     <header class="mast">
@@ -296,7 +296,7 @@
           rel="noopener"
           >OpenStreetMap</a
         >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
-          href="./assets/national-map.json?v=69420ca75da5"
+          href="./assets/national-map.json?v=64849be66817"
           >地图数据说明</a
         >。
       </p>
@@ -309,14 +309,14 @@
           >OpenStreetMap</a
         >, supplemented in some areas by Natural Earth. Sources for the terrain,
         water features and fictional boundary are listed in the
-        <a href="./assets/national-map.json?v=69420ca75da5">map data notes</a>.
+        <a href="./assets/national-map.json?v=64849be66817">map data notes</a>.
       </p>
       <p class="data-credit" lang="en">
         Contains modified Copernicus Sentinel-2 data (2025–2026)
       </p>
       <div class="info-actions">
         <a href="./research.html">线路研究 · Research</a
-        ><a href="./assets/network.json?v=69420ca75da5" download>线网数据 · Network data</a>
+        ><a href="./assets/network.json?v=64849be66817" download>线网数据 · Network data</a>
       </div>
     </dialog>
     <dialog id="trip" aria-labelledby="trip-title">
@@ -335,12 +335,6 @@
           </svg>
         </button>
       </div>
-      <p class="trip-policy">
-        推荐路线兼顾距离和换乘。每次换乘按额外 <span data-transfer-penalty></span> km 比较，显示里程计入乘车及已绘换乘距离。<br /><span
-          lang="en"
-          >The recommended route weighs each transfer as an extra <span data-transfer-penalty></span> km. Displayed distances include the rail journey and mapped platform transfers only.</span
-        >
-      </p>
       <form id="trip-form" novalidate>
         <div class="trip-fields">
           <label for="trip-from"
@@ -419,10 +413,18 @@
         </button>
       </form>
       <section id="trip-result" aria-live="polite" aria-atomic="true"></section>
+      <details class="trip-policy"><summary>路线如何比较 · Routing criteria</summary>
+      <p>
+        推荐路线按每次换乘折合 <span data-transfer-penalty></span> km 比较。岛内行程若能少换车，最多允许比原推荐多走 4 km，且增幅不超过 35%。<br /><span
+          lang="en"
+          >Each transfer counts as <span data-transfer-penalty></span> extra km. For island trips, a route with fewer changes may add up to 4 km and up to 35% to the original recommendation.</span
+        >
+      </p>
+      </details>
     </dialog>
     <noscript
       >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
-      <a href="./assets/network.json?v=69420ca75da5"
+      <a href="./assets/network.json?v=64849be66817"
         >下载线路数据 · Download network data</a
       ></noscript
     >

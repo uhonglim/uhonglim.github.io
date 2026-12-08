@@ -486,24 +486,37 @@
           "此地区暂无匹配线路。 No matching lines in this area.",
         ),
       );
-    const groups = new Map();
-    for (const line of lines) {
-      const prefix = Object.hasOwn(series, line.id[0]) ? line.id[0] : "";
-      if (!groups.has(prefix)) groups.set(prefix, []);
-      groups.get(prefix).push(line);
-    }
-    for (const [prefix, group] of groups) {
-      const titles = prefix === "A" && region === amoyIsland
-        ? ["岛内各线区段", "Urban lines on the island"]
-        : prefix ? seriesLabel(prefix) : ["运营线路", "Lines"];
-      const heading = element("h2", "service-heading");
-      heading.append(
-        pair("span", "heading-pair",
-          prefix ? prefix + " · " + titles[0] : titles[0],
-          prefix ? prefix + " · " + titles[1] : titles[1]),
-        pair("small", "", families(group).size + " 条线路", quantity(families(group).size, "line")),
-      );
-      fragment.append(heading, familyRows(group, region !== amoyIsland));
+    if (region === amoyIsland) {
+      const axes = new Set(["A1", "K1"]);
+      const sections = [
+        [lines.filter(line => axes.has(line.id)), "南北与东西主轴", "North–south and east–west axes"],
+        [lines.filter(line => !axes.has(line.id) && serviceOf(line) !== "intercity"), "岛内其他线路", "Other island corridors"],
+        [lines.filter(line => !axes.has(line.id) && serviceOf(line) === "intercity"), "城际列车", "Intercity trains"],
+      ];
+      for (const [rows, zh, en] of sections) {
+        if (!rows.length) continue;
+        const heading = element("h2", "service-heading");
+        heading.append(pair("span", "heading-pair", zh, en));
+        fragment.append(heading, familyRows(rows, false));
+      }
+    } else {
+      const groups = new Map();
+      for (const line of lines) {
+        const prefix = Object.hasOwn(series, line.id[0]) ? line.id[0] : "";
+        if (!groups.has(prefix)) groups.set(prefix, []);
+        groups.get(prefix).push(line);
+      }
+      for (const [prefix, group] of groups) {
+        const titles = prefix ? seriesLabel(prefix) : ["运营线路", "Lines"];
+        const heading = element("h2", "service-heading");
+        heading.append(
+          pair("span", "heading-pair",
+            prefix ? prefix + " · " + titles[0] : titles[0],
+            prefix ? prefix + " · " + titles[1] : titles[1]),
+          pair("small", "", families(group).size + " 条线路", quantity(families(group).size, "line")),
+        );
+        fragment.append(heading, familyRows(group));
+      }
     }
     // orderedStops already uses Chinese name order, which resolves equal line counts.
     const hubs = visibleStops()
@@ -827,7 +840,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json?v=69420ca75da5").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json?v=64849be66817").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1614,14 +1627,24 @@
           typeEnglish[stoppingType(line)],
         ),
       );
-      const destination = stationEn(terminalId);
+      // A passenger travelling inside the frequent section can board either destination.
+      const termini = new Set([terminalId]);
+      const boardIndex = line.stations.indexOf(leg.from);
+      const alightIndex = line.stations.indexOf(leg.to);
+      for (const band of line.frequencyBands || []) {
+        const limits = band.between.map(id => line.stations.indexOf(id)).sort((a, b) => a - b);
+        if (Math.min(boardIndex, alightIndex) >= limits[0] && Math.max(boardIndex, alightIndex) <= limits[1])
+          termini.add(line.stations[forward ? limits[1] : limits[0]]);
+      }
+      const destination = [...termini].map(stationEn).join(" / ");
+      const destinationZh = [...termini].map(id => network.stations[id].name).join("、");
       const nextStop = leg.stops[1];
       const nextIsUseful = nextStop && nextStop !== terminalId && stationRole(leg.from) === "interchange";
       const direction = pair(
         "p",
         "trip-leg-detail",
-        network.stations[terminalId].name + "方向" + (nextIsUseful ? " · 下一站 " + network.stations[nextStop].name : ""),
-        destination && "Towards " + destination + (nextIsUseful ? " · Next stop " + stationEn(nextStop) : ""),
+        (termini.size > 1 ? "可乘终到" + destinationZh + "的列车" : destinationZh + "方向") + (nextIsUseful ? " · 下一站 " + network.stations[nextStop].name : ""),
+        (termini.size > 1 ? "Board for " : "Towards ") + destination + (nextIsUseful ? " · Next stop " + stationEn(nextStop) : ""),
       );
       const board = element("p", "trip-leg-stations");
       board.append(
@@ -1700,7 +1723,7 @@
       }
       list.append(item);
     }
-    tripResult.replaceChildren(summary, distance);
+    tripResult.replaceChildren(summary, list, distance);
     if (route.preference === "time" && route.timing) {
       const t = route.timing;
       const min = value => String(Math.round(value*10)/10);
@@ -1767,13 +1790,20 @@
             "¹ 站台距离取直线下限，有设计站层数据时计入高差。站内通道未测，实际步行可能更长。 Platform separation is a straight-line lower bound, including the designed level difference where available. Walking routes are unmeasured and may be longer.",
         ),
       );
-    tripResult.append(list);
     const permalink = element("a", "trip-permalink");
     const ends = [route.legs[0].from, route.legs.at(-1).to].map(encodeURIComponent);
     permalink.href = "#trip/" + ends.join("/") + (route.preference === "balanced" ? "" : "/" + route.preference);
     if (route.preference === "time" && route.timing.start !== 420) permalink.href += "/" + (route.timing.start / 60);
     permalink.append(labelPair("此行程链接 · Journey permalink"));
     tripResult.append(permalink);
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      requestAnimationFrame(() => {
+        if (!trip.open || !summary.isConnected) return;
+        const board = list.querySelector(".trip-leg-stations");
+        const overflow = board.getBoundingClientRect().bottom - trip.getBoundingClientRect().bottom + 22;
+        if (overflow > 0) trip.scrollTop += overflow;
+      });
+    }
     if (location.hash.startsWith("#trip/"))
       history.replaceState(history.state, "", permalink.href);
     if (route.approximate)
@@ -1858,7 +1888,7 @@
       );
       return;
     }
-    planner ||= window.MetroPlanner.create(network);
+    planner ||= window.MetroPlanner.create(network, {isIslandStation: window.MetroMap.onAmoyIsland});
     const routes = Object.fromEntries(["balanced","distance","transfers"].map(preference =>
       [preference, planner.find(from.id, to.id, preference)]));
     const preference = form.elements.preference.value || "balanced";
@@ -1867,7 +1897,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=69420ca75da5", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=64849be66817", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -1997,7 +2027,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=69420ca75da5") {
+    if (path === "./assets/network.json?v=64849be66817") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2013,8 +2043,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=69420ca75da5"),
-        loadJson("./assets/names.json?v=69420ca75da5").catch(() => ({})),
+        loadJson("./assets/network.json?v=64849be66817"),
+        loadJson("./assets/names.json?v=64849be66817").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);
