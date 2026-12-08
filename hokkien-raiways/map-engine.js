@@ -4,6 +4,28 @@ window.MetroMap = (() => {
   const defaultCore = {left:-1948.582524, top:-1552.590361, width:5925.281553, height:3936.144578};
   const metersPerUnit = 111320 * Math.cos(24.5975 * Math.PI / 180) * .515 / 2048;
   const project = (lon, lat) => ({x:(lon - 117.91)*2048/.515, y:(24.805 - lat)*1815/.415});
+  // Xiamen Island's coastline from the archived regional-water.geojson land mask.
+  // The 0.002-degree simplification classifies the same stations as the full polygon.
+  const islandCoast = [
+    [118.1945,24.5289],[118.1968,24.4822],[118.1913,24.4825],[118.1960,24.4803],
+    [118.1908,24.4708],[118.1857,24.4725],[118.1687,24.4527],[118.1320,24.4240],
+    [118.0860,24.4355],[118.0662,24.4614],[118.0728,24.4795],[118.0702,24.4794],
+    [118.0691,24.4849],[118.0710,24.4974],[118.0836,24.5060],[118.0731,24.5015],
+    [118.0852,24.5339],[118.0915,24.5373],[118.0876,24.5405],[118.0933,24.5467],
+    [118.0976,24.5418],[118.1014,24.5443],[118.0970,24.5499],[118.1020,24.5552],
+    [118.1403,24.5598],[118.1530,24.5472],[118.1709,24.5426],[118.1652,24.5358],
+    [118.1698,24.5282],[118.1690,24.5234],[118.1608,24.5189],[118.1615,24.5159],
+    [118.1702,24.5200],[118.1773,24.5284],[118.1748,24.5410],[118.1837,24.5340],
+    [118.1854,24.5358],[118.1903,24.5330],[118.1900,24.5278],[118.1909,24.5302],
+  ];
+  function onAmoyIsland({lon,lat}) {
+    let inside=false;
+    for(let i=0,j=islandCoast.length-1;i<islandCoast.length;j=i++) {
+      const [x,y]=islandCoast[i], [px,py]=islandCoast[j];
+      if((y>lat)!==(py>lat) && lon<(px-x)*(lat-y)/(py-y)+x) inside=!inside;
+    }
+    return inside;
+  }
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const lineColor = line => line.familyColor || line.color;
   function proposedEntrances(station) {
@@ -65,6 +87,8 @@ window.MetroMap = (() => {
     const routes=network.lines;
     const lineById=new Map(routes.map(l=>[l.id,l]));
     const stops=new Map(Object.entries(network.stations).map(([id,s])=>[id,{...s,id,...project(s.lon,s.lat),lines:[],endpoint:false}]));
+    const islandStops=new Set([...stops.values()].filter(onAmoyIsland).map(stop=>stop.id));
+    const islandBounds=bounds(islandCoast.map(([lon,lat])=>project(lon,lat)));
     const routeBounds=new Map();
     for(const l of routes) {
       l.stations.forEach((id,i)=>{
@@ -119,6 +143,12 @@ window.MetroMap = (() => {
     const coreGroup=element('g',{'pointer-events':'none'},scene);
     const preview=mapImage(coreGroup,core);preview.setAttribute('href','./assets/regional-overview.webp');
     const vector=mapImage(coreGroup,core);vector.setAttribute('opacity','0');
+    // Matches analysis/crop_island_basemap.py. This image contains the same regional paths.
+    const islandTile={left:275,top:760,width:1200,height:1240};
+    const islandVector=mapImage(coreGroup,islandTile);
+    let islandVectorReady=false,islandVectorFailed=false;
+    islandVector.addEventListener('load',()=>{islandVectorReady=true;schedule();});
+    islandVector.addEventListener('error',()=>{islandVectorFailed=true;schedule();});
     let vectorReady=false,nationalOverviewReady=false,nationalVectorReady=false;
     vector.addEventListener('load',()=>{vectorReady=true;schedule();});
     nationalOverview.addEventListener('load',()=>{nationalOverviewReady=true;schedule();});
@@ -270,7 +300,7 @@ window.MetroMap = (() => {
     const scalePanel=element('rect',{y:-18,height:24,rx:2,fill:'#111517','fill-opacity':.7},bar);
     const scaleLine=element('path',{fill:'none',stroke:'#e8ebe7','stroke-width':1.5},bar);
     const scaleText=textNode(bar,'',{'font-size':10,fill:'#f4f4f1','text-anchor':'middle'});
-    const state={width:0,height:0,scale:1,maxScale:8,minScale:.18,cx:0,cy:0,home:1,country:false,services:null,serviceBounds:null,focusStop:null,region:null,line:null,station:null,labels:'auto',fit:true};
+    const state={width:0,height:0,scale:1,maxScale:8,minScale:.18,cx:0,cy:0,home:1,country:false,island:false,services:null,serviceBounds:null,focusStop:null,region:null,line:null,station:null,labels:'auto',fit:true};
     let pending=0;
     const ctx=document.createElement('canvas').getContext('2d');
     const labelWidths=new Map();
@@ -472,17 +502,25 @@ window.MetroMap = (() => {
       const overlaps=edges.x0<=visible.x1&&edges.x1>=visible.x0&&edges.y0<=visible.y1&&edges.y1>=visible.y0;
       const showCore=overlaps&&(!nationalOverviewReady||state.scale>=threshold.coreOverview);
       const showVector=showCore&&state.scale>=threshold.coreVector;
+      const insideIslandTile=visible.x0>=islandTile.left && visible.x1<=islandTile.left+islandTile.width &&
+        visible.y0>=islandTile.top && visible.y1<=islandTile.top+islandTile.height;
+      const useIslandTile=insideIslandTile && !islandVectorFailed && !vector.hasAttribute('href');
       const showNationalVector=!!national&&state.scale>=threshold.nationalVector&&(!contains||!showCore);
       // A narrow opening view can cross a detail threshold simply because of its
       // aspect ratio. Keep its overview until the visitor inspects a location.
-      const inspectDetail=!compactViewport.matches||!state.fit||state.station||state.line||
+      const inspectDetail=!compactViewport.matches||!state.fit||state.station||state.line||state.island||
         state.focusStop||state.country||(state.services&&window.location.hash!==entryView);
       if(inspectDetail&&showNationalVector&&!nationalVector.hasAttribute('href'))nationalVector.setAttribute('href',national.layers.nationalVector);
-      if(inspectDetail&&showVector&&!vector.hasAttribute('href'))vector.setAttribute('href',national?.layers.regionalVector||'./assets/regional-basemap.svg');
+      if(inspectDetail&&showVector) {
+        if(useIslandTile) {
+          if(!islandVector.hasAttribute('href'))islandVector.setAttribute('href','./assets/island-basemap.svg');
+        } else if(!vector.hasAttribute('href'))vector.setAttribute('href',national?.layers.regionalVector||'./assets/regional-basemap.svg');
+      }
       set(nationalVector,'display',showNationalVector&&nationalVectorReady?'inline':'none');
       set(coreGroup,'display',showCore?'inline':'none');
       set(vector,'opacity',showVector&&vectorReady?1:0);
-      const base=showCore?(showVector&&vectorReady?'vector':'regional-overview'):
+      set(islandVector,'display',showVector&&islandVectorReady&&!vectorReady?'inline':'none');
+      const base=showCore?(showVector&&(vectorReady||(insideIslandTile&&islandVectorReady))?'vector':'regional-overview'):
         showNationalVector&&nationalVectorReady?'national-vector':'national-overview';
       container.dataset.basemap=base;
     }
@@ -502,6 +540,7 @@ window.MetroMap = (() => {
         state.line?new Set([state.line]):
         state.region?regionLines.get(state.region):services;
       const emptySelection=services?.size===0;
+      const islandOverview=state.island && state.scale < planFit(islandBounds)*1.45;
       const ratio=state.scale/state.home;
       const awayFromCore=state.cx<core.left||state.cx>core.left+core.width||state.cy<core.top||state.cy>core.top+core.height;
       const nationalView=!!national&&(state.country&&state.fit||ratio<.66||awayFromCore);
@@ -509,7 +548,7 @@ window.MetroMap = (() => {
       for(const l of routes) {
         const t=tracks.get(l.id),focus=!!active?.has(l.id),mute=!!active&&!focus;
         const allowed=!services||services.has(l.id);
-        set(t.group,'display',emptySelection?'none':'inline');
+        set(t.group,'display',emptySelection||(state.island&&!allowed)?'none':'inline');
         set(t.hit,'pointer-events',allowed?'stroke':'none');
         set(t.group,'opacity',!allowed?.08:mute?.17:1);
         set(t.paint,'stroke-width',farRail?(focus?2.7:1.7):focus?5:3.7);
@@ -519,7 +558,7 @@ window.MetroMap = (() => {
       for(const [id,layer] of accessLayers)set(layer,'display',id===state.station?'inline':'none');
       for(const f of platforms) {
         const p=toScreen(f.point),s=toScreen(f.station);
-        const visible=state.scale>=1.1 && (!active||active.has(f.lineId)) && p.x>=-8&&p.x<=state.width+8&&p.y>=-8&&p.y<=state.height+8;
+        const visible=state.scale>=1.1 && (!state.island||islandStops.has(f.id)) && (!active||active.has(f.lineId)) && p.x>=-8&&p.x<=state.width+8&&p.y>=-8&&p.y<=state.height+8;
         set(f.group,'display',visible?'inline':'none');
         if(!visible)continue;
         stationBoxes.push([p.x-7,p.y-7,p.x+7,p.y+7]);
@@ -543,7 +582,8 @@ window.MetroMap = (() => {
       }
       for(const s of stops.values()) {
         const n=stopNodes.get(s.id),p=toScreen(s);
-        const visible=!emptySelection && (!farRail||s.overviewInterchange||state.station===s.id) && p.x>=-15 && p.x<=state.width+15 && p.y>=-15 && p.y<=state.height+15;
+        const islandVisible=!state.island||(islandStops.has(s.id)&&s.lines.some(id=>!services||services.has(id)));
+        const visible=islandVisible && !emptySelection && (!farRail||s.overviewInterchange||state.station===s.id) && p.x>=-15 && p.x<=state.width+15 && p.y>=-15 && p.y<=state.height+15;
         set(n.g,'display',visible?'inline':'none');set(n.caption.node,'display','none');
         if(!visible)continue;
         const allowed=!services || s.lines.some(id=>services.has(id));
@@ -560,7 +600,8 @@ window.MetroMap = (() => {
         set(n.disc,'stroke-width',selected?2.7:transfer?1.9:1.35);
         set(n.disc,'fill',selected?'#f2f4ef':transfer?'#292d2f':s.endpoint?lineColor(lineById.get(s.lines[0])):'#272b2e');
         set(n.center,'r',selected?3.5:transfer?1.65:0);set(n.center,'fill',selected?'#22282a':'#f4f5f2');
-        const showStation = !farRail && (compactOverview ? s.overviewInterchange : focused || transfer || s.endpoint || ratio >= 1.6);
+        const showStation = !farRail && (islandOverview ? transfer || s.endpoint || s.name.includes('机场') :
+          compactOverview ? s.overviewInterchange : focused || transfer || s.endpoint || ratio >= 1.6);
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
           labels.push({s,n,p,r,score:selected?100:focused&&transfer?85:transfer?70:focused?60:s.endpoint?50:10});
         }
@@ -615,7 +656,7 @@ window.MetroMap = (() => {
       }
       for(const a of visibleNames){
         const p=toScreen(a.pos),reserved=reservedCities.includes(a),rect=areaBox(a,p);
-        const hidden=!inside(rect)||(!useNationalLabels&&ratio>2.8)||
+        const hidden=!inside(rect)||(islandOverview&&!a.major)||(!useNationalLabels&&ratio>2.8)||
           (useNationalLabels? a.rank>2&&state.scale<(national.thresholds?.nationalVector||.1) : compactOverview&&!a.major)||
           used.some(b=>hits(b,rect));
         if(reserved||!hidden){
@@ -713,6 +754,7 @@ window.MetroMap = (() => {
     });
     const resize=new ResizeObserver(refresh);resize.observe(container);refresh();container.dataset.mapReady='true';
     function clearServices() {
+      state.island=false;
       state.services=null;
       state.serviceBounds=null;
       state.focusStop=null;
@@ -726,7 +768,7 @@ window.MetroMap = (() => {
         if(countryRect){fitSelection();schedule();return Promise.resolve(true);}
         return loadNational();
       },
-      selectServices(lineIds,fit=true,focusStationIds=null) {
+      selectServices(lineIds,fit=true,focusStationIds=null,island=false) {
         state.country=false;
         clearServices();
         const chosen=Array.isArray(lineIds)?new Set(lineIds.filter(id=>lineById.has(id))):null;
@@ -739,6 +781,11 @@ window.MetroMap = (() => {
             .filter(s=>s&&(!chosen||s.lines.some(id=>chosen.has(id))));
           if(localStops.length===1) state.focusStop=localStops[0].id;
           else if(localStops.length>1) state.serviceBounds=bounds(localStops);
+        }
+        if(island) {
+          state.island=true;
+          state.focusStop=null;
+          state.serviceBounds=islandBounds;
         }
         state.region=null;state.station=null;state.line=null;state.fit=fit;
         if(fit)fitSelection();
@@ -766,5 +813,5 @@ window.MetroMap = (() => {
       zoomBy:zoomAt,refresh
     };
   }
-  return {create,proposedEntrances};
+  return {create,proposedEntrances,onAmoyIsland};
 })();

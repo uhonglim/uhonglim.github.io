@@ -47,6 +47,8 @@
   let region = "";
   let service = "";
   let lineAreas = new Map();
+  const amoyIsland = "厦门本岛";
+  let islandStops = new Set();
   function cleanArea(value) {
     return typeof value === "string" ? value.trim().replace(/[市县]$/, "") : "";
   }
@@ -55,6 +57,7 @@
     return cleanArea(station.serviceArea) || (station.region === "金门" ? "泉州" : cleanArea(station.region));
   }
   function lineInArea(line, area) {
+    if (area === amoyIsland) return line.stations.some(id => islandStops.has(id));
     return !area || lineAreas.get(line.id).has(area);
   }
   const serviceNames = { urban: "市内铁路", crossCity: "跨城市域铁路", intercity: "城际铁路" };
@@ -103,6 +106,7 @@
   }
   function areaEn(area) {
     if (!area) return "Entire network";
+    if (area === amoyIsland) return "Amoy Island";
     return (
       catalog.regionDetails?.[area]?.en || catalog.regions?.[area] || ""
     );
@@ -249,6 +253,12 @@
     }
     if (type === "country" && parts.length === 1)
       return { type: "map", country: true };
+    if (type === "island" && parts.length <= 3) {
+      const stops = id === "stops";
+      const scope = (stops ? kind : id) || "";
+      if ((stops || parts.length <= 2) && (!scope || Object.hasOwn(serviceNames, scope)))
+        return {type: stops ? "stops" : "map", region: amoyIsland, service: scope};
+    }
     if ((type === "region" || type === "stops") && parts.length <= 3) {
       const oldCrossCity = id === "跨城";
       const area = oldCrossCity || !id || id === "全网" ? "" : id === "金门" ? "泉州" : id;
@@ -269,7 +279,8 @@
     }
     if (type === "station" && serving.has(id) &&
       (parts.length === 2 || (parts.length === 3 && kind === "transfer"))) {
-      return {type, id, showTransfer: kind === "transfer" && stationRole(id) === "interchange", region: stationArea(id),
+      return {type, id, showTransfer: kind === "transfer" && stationRole(id) === "interchange",
+        region: region === amoyIsland && islandStops.has(id) ? amoyIsland : stationArea(id),
         service: serving.get(id).some(line => serviceOf(line) === service) ? service : "",
       };
     }
@@ -279,6 +290,8 @@
   }
 
   function directoryHash(type, area, kind) {
+    if (area === amoyIsland)
+      return "#island" + (type === "stops" ? "/stops" : "") + (kind ? "/" + kind : "");
     if (!area && !kind) return hash(type === "stops" ? "stops" : "map");
     return (
       hash(type === "stops" ? "stops" : "region", area || "全网") +
@@ -323,14 +336,14 @@
     return group;
   }
 
-  function endpointPair(line, tagName = "small") {
+  function endpointPair(line, tagName = "small", stops = line.stations) {
     const endpoints = element(tagName, "endpoints");
     const arrow = element("span", "end-arrow", "→");
     arrow.setAttribute("aria-hidden", "true");
     endpoints.append(
-      stationPair(line.stations[0]),
+      stationPair(stops[0]),
       arrow,
-      stationPair(line.stations.at(-1)),
+      stationPair(stops.at(-1)),
     );
     return endpoints;
   }
@@ -339,7 +352,15 @@
     const row = routeLink("line", line.id, "route-row");
     row.dataset.lineId = line.id;
     const copy = element("span", "row-copy");
-    copy.append(linePair(line), endpointPair(line));
+    const islandDirectory = region === amoyIsland && (view.type === "map" || view.type === "stops");
+    const stops = islandDirectory ? line.stations.filter(id => islandStops.has(id)) : line.stations;
+    copy.append(linePair(line));
+    if (islandDirectory && stops.length === 1) {
+      copy.append(pair("small", "island-gateway", "岛内上车站 · " + network.stations[stops[0]].name,
+        "Island boarding station · " + stationEn(stops[0])));
+    } else {
+      copy.append(endpointPair(line, "small", stops));
+    }
     row.append(tag(line), copy);
     if (showService)
       row.append(
@@ -408,7 +429,7 @@
       ? orderedStops
       : orderedStops.filter(
           (id) =>
-            (!region || stationArea(id) === region) &&
+            (!region || (region === amoyIsland ? islandStops.has(id) : stationArea(id) === region)) &&
             serving.get(id).some(matchesFilters),
         );
   }
@@ -430,7 +451,9 @@
       groups.get(prefix).push(line);
     }
     for (const [prefix, group] of groups) {
-      const titles = prefix ? seriesLabel(prefix) : ["运营线路", "Lines"];
+      const titles = prefix === "A" && region === amoyIsland
+        ? ["岛内各线区段", "Urban lines on the island"]
+        : prefix ? seriesLabel(prefix) : ["运营线路", "Lines"];
       const heading = element("h2", "service-heading");
       heading.append(
         pair("span", "heading-pair",
@@ -438,7 +461,7 @@
           prefix ? prefix + " · " + titles[1] : titles[1]),
         pair("small", "", families(group).size + " 条线路", quantity(families(group).size, "line")),
       );
-      fragment.append(heading, familyRows(group));
+      fragment.append(heading, familyRows(group, region !== amoyIsland));
     }
     // orderedStops already uses Chinese name order, which resolves equal line counts.
     const hubs = visibleStops()
@@ -1081,6 +1104,7 @@
       count = dual(stops.length + " 站", quantity(stops.length, "station"));
     } else {
       fragment.append(routeDirectory());
+      if (region === amoyIsland) heading = "厦门本岛 · Amoy Island";
       const total = families(visibleLines()).size;
       count = dual(total + " 条线路", quantity(total, "line"));
     }
@@ -1205,6 +1229,7 @@
     if (mobile.matches && openSheet) {
       if (view.country) setSheet(false);
       else if (view.type !== "map") setSheet(true);
+      else if (region === amoyIsland) setSheet(false);
       else if (!region) setSheet(true);
     }
     renderPanel();
@@ -1228,7 +1253,8 @@
         map.selectServices(
           ids,
           true,
-          region ? visibleStops() : null,
+          region && region !== amoyIsland ? visibleStops() : null,
+          region === amoyIsland,
         );
       } else {
         map.reset();
@@ -1869,6 +1895,8 @@
         history.replaceState(history.state, "", url);
       }
       orderedLines = [...network.lines].sort((a, b) => compareLineIds(a.id, b.id));
+      islandStops = new Set(Object.entries(network.stations)
+        .filter(([,station]) => window.MetroMap?.onAmoyIsland?.(station)).map(([id]) => id));
       lineById = new Map(orderedLines.map((line) => [line.id, line]));
       legacyLineIds = new Map(orderedLines.flatMap(line =>
         [line.legacyId, ...(line.legacyCodes || [])].filter(Boolean)
