@@ -40,11 +40,13 @@
     return result.json();
   }
   try {
-    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=bd942020506c"),json("./assets/network.json?v=bd942020506c"),json("./assets/national-places.json?v=bd942020506c")]);
+    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=0dfa139a981b"),json("./assets/network.json?v=0dfa139a981b"),json("./assets/national-places.json?v=0dfa139a981b")]);
     const rows = [];
     const groups = new Map([
       ["G", ["国铁", "National Railway"]],
-      ["M", ["市铁", "City Railway"]],
+      ["A", ["厦门市铁", "Amoy City Railway"]],
+      ["T", ["泉州市铁", "Tsuanchiu City Railway"]],
+      ["C", ["漳州市铁", "Chiangchiu City Railway"]],
     ]);
     function areaName(area) {
       return [area,catalog.regions[area]].filter(Boolean).join(" · ");

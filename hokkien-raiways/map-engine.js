@@ -125,7 +125,9 @@ window.MetroMap = (() => {
       if(line.scope) return !['national','全国'].includes(line.scope);
       return line.system !== 'intercity' && line.serviceType !== 'intercity';
     });
-    const whole=boundsForLines(coreLines.map(line=>line.id)) || bounds([...stops.values()]);
+    // With no lines yet, frame the three cities.
+    const whole=boundsForLines(coreLines.map(line=>line.id)) || (stops.size ? bounds([...stops.values()]) :
+      {x0:defaultCore.left+defaultCore.width*.2,y0:defaultCore.top+defaultCore.height*.2,x1:defaultCore.left+defaultCore.width*.8,y1:defaultCore.top+defaultCore.height*.8});
     const svg=element('svg',{width:'100%',height:'100%',role:'group',tabindex:0,
       'aria-label':'闽南铁路互动地图 · Hokkien rail map. 方向键平移，加减键缩放，Home 键恢复当前视野。Use arrow keys to pan, plus and minus to zoom, Home to reset the view.','class':'metro-map-canvas'});
     Object.assign(svg.style,{display:'block',position:'absolute',inset:'0',width:'100%',height:'100%',touchAction:'none',userSelect:'none',background:'#333637',cursor:'grab',outlineOffset:'-3px'});
@@ -499,7 +501,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=bd942020506c').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=0dfa139a981b').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -644,8 +646,7 @@ window.MetroMap = (() => {
           compactOverview ? s.overviewInterchange : focused || transfer || endpoint || ratio >= 1.6);
         if(allowed && (selected || state.labels==='all' || (state.labels==='auto' && !muted && showStation))) {
           const regionalHub=state.rail&&transfer&&s.lines.filter(id=>services?.has(id)).length>1;
-          const islandHub=islandOverview&&transfer ? 70+s.lines.length*3+
-            (s.lines.includes('G1')?3:0)+(s.lines.includes('M1')?2:0) : 0;
+          const islandHub=islandOverview&&transfer ? 70+s.lines.length*3 : 0;
           labels.push({s,n,p,r,score:selected?100:islandHub|| (regionalHub?92:focused&&transfer?85:transfer?70:endpoint&&state.rail?65:focused?60:endpoint?50:10)});
         }
       }
@@ -676,7 +677,7 @@ window.MetroMap = (() => {
       }
       function placeCodes() {
         if(state.station||state.line||state.labels==='none'||!services)return;
-        const order=state.island?['G1','M1',...services].filter((id,i,ids)=>services.has(id)&&ids.indexOf(id)===i):services;
+        const order=services;
         for(const id of order) {
           const badge=regionalCode(lineById.get(id));
           set(badge.node,'display','none');

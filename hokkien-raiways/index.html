@@ -13,10 +13,10 @@
     />
     <title>轨道交通图 · HOKKIEN RAIWAYS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=bd942020506c" />
-    <script src="./map-engine.js?v=bd942020506c" defer></script>
-    <script src="./route-planner.js?v=bd942020506c" defer></script>
-    <script src="./ui.js?v=bd942020506c" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=0dfa139a981b" />
+    <script src="./map-engine.js?v=0dfa139a981b" defer></script>
+    <script src="./route-planner.js?v=0dfa139a981b" defer></script>
+    <script src="./ui.js?v=0dfa139a981b" defer></script>
   </head>
   <body>
     <header class="mast">
@@ -102,8 +102,6 @@
         aria-label="闽南铁路地图 / Hokkien railway map"
       >
         <div id="map-stage"></div>
-        <div id="diagram" hidden></div>
-        <button type="button" id="diagram-toggle" hidden></button>
         <p id="map-status" role="status">正在载入轨道交通图 · Loading map…</p>
         <div class="map-controls" aria-label="地图视图控制 / Map controls">
           <button
@@ -292,7 +290,7 @@
           rel="noopener"
           >OpenStreetMap</a
         >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
-          href="./assets/national-map.json?v=bd942020506c"
+          href="./assets/national-map.json?v=0dfa139a981b"
           >地图数据说明</a
         >。
       </p>
@@ -305,14 +303,14 @@
           >OpenStreetMap</a
         >, supplemented in some areas by Natural Earth. Sources for the terrain,
         water features and fictional boundary are listed in the
-        <a href="./assets/national-map.json?v=bd942020506c">map data notes</a>.
+        <a href="./assets/national-map.json?v=0dfa139a981b">map data notes</a>.
       </p>
       <p class="data-credit" lang="en">
         Contains modified Copernicus Sentinel-2 data (2025–2026)
       </p>
       <div class="info-actions">
         <a href="./research.html">线路研究 · Research</a
-        ><a href="./assets/network.json?v=bd942020506c" download>线网数据 · Network data</a>
+        ><a href="./assets/network.json?v=0dfa139a981b" download>线网数据 · Network data</a>
       </div>
     </dialog>
     <dialog id="trip" aria-labelledby="trip-title">
@@ -420,7 +418,7 @@
     </dialog>
     <noscript
       >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
-      <a href="./assets/network.json?v=bd942020506c"
+      <a href="./assets/network.json?v=0dfa139a981b"
         >下载线路数据 · Download network data</a
       ></noscript
     >

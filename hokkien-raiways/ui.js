@@ -25,13 +25,13 @@
   let orderedLines = [];
   const series = {
     G: { titles: ["国铁", "National Railway"] },
-    M: { titles: ["市铁", "City Railway"] },
+    A: { city: "厦门" }, T: { city: "泉州" }, C: { city: "漳州" },
   };
   const prefixOrder = Object.keys(series);
   function seriesLabel(prefix) {
     const group = series[prefix];
     if (group.titles) return group.titles;
-    if (group.city) return [group.city + "市铁", areaEn(group.city) + " city rail"];
+    if (group.city) return [group.city + "市铁", areaEn(group.city) + " City Railway"];
     return [serviceNames[group.service], serviceEnglish[group.service]];
   }
   const codeCollator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
@@ -782,7 +782,6 @@
     const list = element("div", "near-lines");
     list.append(familyRows(lines));
     block.append(heading, list, depart);
-    if (stationRole(id) === "interchange") block.append(interchangeDesign(id));
     const station = network.stations[id];
     const entrances = window.MetroMap?.proposedEntrances?.(station) || [];
     if (entrances.length) {
@@ -832,7 +831,7 @@
       requested = true;
       body.textContent = "正在载入 · Loading…";
       try {
-        interchangeRequest ||= loadJson("./assets/interchanges.json?v=bd942020506c").catch(
+        interchangeRequest ||= loadJson("./assets/interchanges.json").catch(
           (error) => {
             interchangeRequest = null;
             throw error;
@@ -1212,39 +1211,11 @@
     requestAnimationFrame(() => map?.refresh());
   }
 
-  // Amoy Island opens on the geographic map; the schematic is one click away.
-  let geographic = true;
-  let diagramRequest;
-  function showDiagram() {
-    const available = region === amoyIsland && view.type === "map";
-    const shown = available && !geographic;
-    const toggle = byId("diagram-toggle"), diagram = byId("diagram");
-    toggle.hidden = !available;
-    toggle.textContent = shown ? "地理地图" : "线路图";
-    diagram.hidden = !shown;
-    toggle.closest(".map-shell").classList.toggle("schematic", shown);
-    if (!shown || diagramRequest) return;
-    diagramRequest = fetch("./assets/island-diagram.svg").then(response => {
-      if (!response.ok) throw new Error(response.status);
-      return response.text();
-    }).then(svg => { diagram.innerHTML = svg; }).catch(() => {
-      diagramRequest = null;
-      geographic = true;
-      showDiagram();
-    });
-  }
-  byId("diagram-toggle").addEventListener("click", () => {
-    geographic = !geographic;
-    showDiagram();
-    map?.refresh();
-  });
-
   function applyLocation(openSheet = true) {
     if (!network) return;
     view = readHash();
     region = view.region || "";
     service = view.service || "";
-    showDiagram();
     byId("region-filter").value = region;
     const urbanOption = byId("service-filter").querySelector('[value="city"]');
     urbanOption.disabled = urbanOption.hidden = region === regionalMap;
@@ -1755,17 +1726,15 @@
         "Running " + min(t.run) + " · Dwell " + min(t.dwell) + " · Waiting " + min(t.wait) + " · Interchange " + min(t.walk) + " min"));
       const used = new Set(route.legs.map(leg => leg.lineId));
       const notes = [];
-      if ([...used].some(code => code !== "I2"))
+      if (used.size)
         notes.push(["候车按能直达本段终点的列车班距折半估算。各班距为规划情景。",
           "Expected waiting is half the planned interval for trains serving both ends of each leg."]);
       for (const code of used) {
         const line = lineById.get(code);
-        if ((line.frequencyBands?.length || code === "I4") && line.serviceScheduleLabel) {
+        if (line.frequencyBands?.length && line.serviceScheduleLabel) {
           notes.push([code + " " + line.serviceScheduleLabel + "。", code + " " + scheduleEn(line, line.serviceScheduleLabel) + "."]);
         }
       }
-      if (used.has("I2")) notes.push(["I2 按 " + t.date + " 当日逐班到发时刻计算候车。",
-        "I2 waits follow individual train times in the " + t.date + " sample timetable."]);
       if (route.transferCount) notes.push(["换乘通行含步行和换层余量。", "Interchange time allows for walking and changing levels."]);
       tripResult.append(pair("p", "trip-caveat", notes.map(n=>n[0]).join(""), notes.map(n=>n[1]).join(" ")));
     }
@@ -1918,7 +1887,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=bd942020506c", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=0dfa139a981b", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -2048,7 +2017,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=bd942020506c") {
+    if (path === "./assets/network.json?v=0dfa139a981b") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2064,8 +2033,8 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=bd942020506c"),
-        loadJson("./assets/names.json?v=bd942020506c").catch(() => ({})),
+        loadJson("./assets/network.json?v=0dfa139a981b"),
+        loadJson("./assets/names.json?v=0dfa139a981b").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
       const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);
