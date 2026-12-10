@@ -53,13 +53,8 @@ window.MetroMap = (() => {
     return {x0:Math.min(...points.map(p=>p.x)), y0:Math.min(...points.map(p=>p.y)),
       x1:Math.max(...points.map(p=>p.x)), y1:Math.max(...points.map(p=>p.y))};
   }
-  const placeNames = [
-    ['漳州',117.64,24.546],['厦门',118.123,24.456],['泉州',118.595,24.928],['金门',118.37,24.47],
-    ['角美',117.888,24.546],['晋江',118.548,24.79],['同安',118.14,24.752],
-    ['海沧',118.012,24.477],['集美',118.101,24.587],['翔安',118.265,24.653],
-    ['九龙江口',117.98,24.398],['泉州湾',118.751,24.84],['同安湾',118.192,24.59],
-    ['厦门湾',118.235,24.43]
-  ];
+  // The map labels stations only.
+  const placeNames = [];
   function create(container,network,callbacks={},namesCatalog={}) {
     let catalog=namesCatalog || {};
     const enValue=entry=>typeof entry==='string'?entry:entry?.en||entry?.fullRoman||'';
@@ -479,7 +474,7 @@ window.MetroMap = (() => {
       container.dataset.boundary='ready';schedule();
     }
     function addPlaces(data) {
-      const ordered=(data.places||[]).slice().sort((a,b)=>a.rank-b.rank);
+      const ordered=[];  // stations are the only labels on the map
       for(const p of ordered) {
         if(!Number.isFinite(p.lon)||!Number.isFinite(p.lat))continue;
         const major=p.rank===1;
@@ -501,7 +496,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=601a985cac5e').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=d75ab4c6de14').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -690,7 +685,6 @@ window.MetroMap = (() => {
         }
       }
       for(const badge of railCodes.values())set(badge.node,'display','none');
-      if(state.island)placeCodes();
       const islandCaptionLimit=islandOverview&&state.labels==='auto'&&!state.station&&!state.line?(state.width<640?7:10):Infinity;
       let captionCount=0;
       labels.sort((a,b)=>b.score-a.score||a.s.id.localeCompare(b.s.id));
@@ -716,7 +710,6 @@ window.MetroMap = (() => {
         if(!choice)continue;
         used.push(choice[2]);placeLabel(n.caption,choice[0],choice[1],m);captionCount++;
       }
-      if(state.rail)placeCodes();
       for(const a of visibleNames){
         const p=toScreen(a.pos),reserved=reservedCities.includes(a),rect=areaBox(a,p);
         const hidden=!inside(rect)||(islandOverview&&!a.major)||(!useNationalLabels&&ratio>2.8)||
@@ -729,7 +722,7 @@ window.MetroMap = (() => {
         }else set(a.node,'display','none');
       }
       for(const badge of badges.values())set(badge.g,'display','none');
-      if(state.scale>=.85 && ratio>=2.5 && !nationalView && !state.line && (!active||active.size>1)) {
+      if(false) {  // line badges are not drawn: stations are the only labels
         const occupied=used.concat(stationBoxes);
         const candidates=[];
         for(const span of sharedSpans) {
