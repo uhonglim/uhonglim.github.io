@@ -40,13 +40,11 @@
     return result.json();
   }
   try {
-    const [catalog, network, geography] = await Promise.all([json("./assets/names.json?v=d75ab4c6de14"),json("./assets/network.json?v=d75ab4c6de14"),json("./assets/national-places.json?v=d75ab4c6de14")]);
+    const [catalog, network] = await Promise.all([json("./assets/names.json?v=05022962fd99"),json("./assets/network.json?v=05022962fd99")]);
     const rows = [];
     const groups = new Map([
       ["G", ["国铁", "National Railway"]],
-      ["A", ["厦门市铁", "Amoy City Railway"]],
-      ["T", ["泉州市铁", "Tsuanchiu City Railway"]],
-      ["C", ["漳州市铁", "Chiangchiu City Railway"]],
+      ["A", ["市铁", "City Railway"]],
     ]);
     function areaName(area) {
       return [area,catalog.regions[area]].filter(Boolean).join(" · ");
@@ -76,15 +74,9 @@
       }
       rows.push({type,id,zh,region,record,keys,codes,group,groupLabel,serviceAreas});
     }
-    for (const line of network.lines) add("line",line.id,line.name,catalog.lines[line.id],"",line,line.serviceAreas);
-    for (const [id,station] of Object.entries(network.stations)) add("station",id,station.name,catalog.stations[id],station.region,null,[station.serviceArea]);
-    for (const place of geography.places) add("place",place.id,place.name,catalog.places[place.id],"");
-    for (const [zh,en] of Object.entries(catalog.regions || {})) {
-      if (!rows.some(e => e.type==="place" && e.zh===zh)) {
-        const detail = catalog.regionDetails?.[zh] || {en,kind:"english"};
-        add("place","",zh,detail,"");
-      }
-    }
+    for (const line of network.lines) add("line",line.id,line.name,catalog.lines[line.id],"",line,[]);
+    for (const [id,station] of Object.entries(network.stations)) add("station",id,station.name,catalog.stations[id],"",null,[]);
+
     const lineOptions = document.createElement("optgroup");
     lineOptions.label="线路分组 · Line groups";
     for (const [prefix,label] of groups) {
@@ -109,12 +101,9 @@
       function field(label,value) {
         if (textOf(value)) terms.append(node("dt",label),node("dd",textOf(value)));
       }
-      field("所在地 · Location",row.region && areaName(row.region));
+
       if (row.groupLabel) field("线路分组 · Line group",row.groupLabel.join(" · "));
       if (row.codes.length > 1) field("旧图编号 · Earlier atlas codes",row.codes.slice(1));
-      if (row.type==="line" || row.serviceAreas.some(area => area !== row.region)) {
-        field("服务区域 · Service area",row.serviceAreas.map(areaName).join(" / "));
-      }
       field("英文构词 · Guide elements", row.record.displayParts.map(part => part.zh + " " + part.en).join(" · "));
       field("完整闽南语拼写 · Full Hokkien spelling",row.record.fullRoman);
       field("注音范围 · Transcribed element",row.record.pronunciationScope);
@@ -182,6 +171,6 @@
     window.addEventListener("hashchange",activateHash);
     activateHash();
   } catch {
-    count.textContent="地名加载失败，请刷新页面。Names could not be loaded.";
+    count.textContent="站名加载失败，请刷新页面。Names could not be loaded.";
   }
 })();

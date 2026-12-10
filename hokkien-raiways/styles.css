@@ -2252,3 +2252,4 @@ body.research-page {
 .line-tag { font-size: 0 !important; width: 14px; height: 14px; min-width: 14px; padding: 0; border-radius: 50%; }
 .route-row .line-tag, .family-title .line-tag { width: 6px; min-width: 6px; height: 34px; border-radius: 3px; }
 #trip h2 small, #info h2 small { display: none !important; }
+.region-nav { display: none !important; }

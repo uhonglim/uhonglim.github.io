@@ -496,7 +496,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=d75ab4c6de14').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=05022962fd99').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
@@ -507,7 +507,6 @@ window.MetroMap = (() => {
         if(state.width&&state.height){refreshLimits();if(state.fit)fitSelection();}
         schedule();
         json(cfg.layers.territory).then(drawBoundary).catch(()=>{container.dataset.boundary='unavailable';});
-        json(cfg.layers.places).then(addPlaces).catch(()=>{});
         return true;
       }).catch(()=>{
         nationalRequest=null;container.dataset.countryMap='unavailable';return false;

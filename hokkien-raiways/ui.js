@@ -31,7 +31,7 @@
   function seriesLabel(prefix) {
     const group = series[prefix];
     if (group.titles) return group.titles;
-    if (group.city) return [group.city + "市铁", areaEn(group.city) + " City Railway"];
+    if (group.city) return ["市铁", "City Railway"];
     return [serviceNames[group.service], serviceEnglish[group.service]];
   }
   const codeCollator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
@@ -145,12 +145,8 @@
     twe2: "n244085112", // 东宅，湖里区
   };
   function stationContext(id) {
-    const district = catalog.places?.[districtPlaceIds[id]];
-    const area = stationArea(id);
-    const locality = district ? dual(district.zh, district.en) : dual(area, areaEn(area));
-    const codes = [...families(serving.get(id)).keys()].join("/");
-    return (district ? [locality, codes] : [locality, codes, id.toUpperCase()])
-      .filter(Boolean).join(" · ");
+    // Same-name stations are told apart by their lines only: the map names stations, nothing else.
+    return [...families(serving.get(id)).values()].map(routes => publicName(routes[0])).join(" · ");
   }
   function stationPair(id, tagName = "span", cssClass = "") {
     return pair(
@@ -677,8 +673,6 @@
     facts.append(
       element("dt", "", "服务类型 · Service type"),
       pair("dd", "", serviceNames[serviceOf(line)], serviceEnglish[serviceOf(line)]),
-      element("dt", "", "停靠地区 · Areas served"),
-      pair("dd", "", ...stopsIn(line)),
     );
     facts.append(
       element("dt", "", "交路 · Service"),
@@ -755,15 +749,8 @@
       ),
       stationPair(id, "h2", "station-title"),
     );
-    if (sameNames.has(id)) {
+    if (sameNames.has(id))
       block.querySelector("h2").after(element("p", "name-context", stationContext(id)));
-    } else {
-      const physical = cleanArea(network.stations[id].region);
-      const city = stationArea(id);
-      if (physical && physical !== city)
-        block.append(pair("p", "name-context", city + " · " + physical,
-          areaEn(city) + " · " + areaEn(physical)));
-    }
     const depart = element("button", "from-station");
     depart.append(labelPair("从本站出发 · Plan from here"));
     depart.type = "button";
@@ -1214,7 +1201,7 @@
   function applyLocation(openSheet = true) {
     if (!network) return;
     view = readHash();
-    region = view.region || "";
+    region = "";  // the atlas shows one network; it names stations, not areas
     service = view.service || "";
     byId("region-filter").value = region;
     const urbanOption = byId("service-filter").querySelector('[value="city"]');
@@ -1887,7 +1874,7 @@
       tripMessage("正在计算预计用时。 Estimating journey time…");
       try {
         timingRequest ||= networkRevision.then(async revision => {
-          const modelUrl = new URL("./assets/journey-times.json?v=d75ab4c6de14", document.baseURI);
+          const modelUrl = new URL("./assets/journey-times.json?v=05022962fd99", document.baseURI);
           if (revision) modelUrl.searchParams.set("network", revision.slice(0,16));
           const study = await loadJson(modelUrl.href);
           if (revision && study.networkSha256 !== revision) throw new Error("Operating study version mismatch");
@@ -2017,7 +2004,7 @@
   async function loadJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error(path + " " + response.status);
-    if (path === "./assets/network.json?v=d75ab4c6de14") {
+    if (path === "./assets/network.json?v=05022962fd99") {
       const bytes = await response.arrayBuffer();
       networkRevision = window.crypto?.subtle ? window.crypto.subtle.digest("SHA-256", bytes).then(hash =>
         Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,"0")).join("")).catch(() => "") : Promise.resolve("");
@@ -2033,18 +2020,10 @@
     );
     try {
       [network, catalog] = await Promise.all([
-        loadJson("./assets/network.json?v=d75ab4c6de14"),
-        loadJson("./assets/names.json?v=d75ab4c6de14").catch(() => ({})),
+        loadJson("./assets/network.json?v=05022962fd99"),
+        loadJson("./assets/names.json?v=05022962fd99").catch(() => ({})),
       ]);
       byId("catalog-warning").hidden = Boolean(catalog.stations);
-      const keyAreas = ["厦门", "漳州", "泉州"].map(areaEn);
-      if (keyAreas.every(Boolean)) {
-        byId("key-areas").textContent = new Intl.ListFormat("en-GB", {
-          style: "long", type: "conjunction",
-        }).format(keyAreas);
-        byId("key-island").textContent = areaEn("金门");
-        byId("key-city").textContent = areaEn("泉州");
-      }
       for (const option of byId("region-filter").options) {
         const zh = option.value || "全网",
           en = areaEn(option.value);

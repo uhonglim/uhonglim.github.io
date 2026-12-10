@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>地名与读音 · Place Names and Pronunciation · HOKKIEN RAIWAYS</title>
-  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./styles.css?v=d75ab4c6de14">
+  <title>站名与读音 · Station Names · HOKKIEN RAIWAYS</title>
+  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./styles.css?v=05022962fd99">
   <style>
     .gazetteer{max-width:1100px;margin:auto;padding:32px clamp(16px,4vw,48px) 64px;color:#222b2c}
     .gazetteer h1{margin:0 0 12px;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.13}
@@ -34,12 +34,12 @@
 <body>
 <header class="mast names-mast"><a class="brand" href="./#map"><img class="mark" src="./assets/hokkien-mark.svg" width="48" height="48" alt=""><span class="brand-word" lang="en">HOKKIEN RAIWAYS</span></a><nav aria-label="相关页面"><a href="./#map">地图 Map</a><a href="./research.html">研究 Research</a></nav></header>
 <main class="gazetteer">
-  <header><h1>地名与读音 <span lang="en">Place Names and Pronunciation</span></h1>
-    <p>专名按闽南语连写，设施和站位用英文。思北写 <b lang="nan-Latn">Supak</b>，尚义机场写 <b lang="en">Shionggi Airport</b>；厦门沿用 <b lang="en">Amoy</b>。原来写作 o 和 oo 的两种闽南语元音统一写 o，元音鼻化省写，n、ng 韵尾保留。同安 <b lang="nan-Latn">Tangua</b> 的 ng 就是韵尾。</p>
-    <p lang="en">Hokkien place names are joined within each word. Facilities and station directions use English, as in Supak (思北) and Shionggi Airport (尚义机场). Amoy keeps its historical name. The spelling uses o for both former o vowels, omits vowel nasalization and retains consonant endings such as ng in Tangua (同安).</p>
-    <details><summary>怎样读 ch、ts、sh、s · Reading the consonants</summary>
-    <p>泉州 <b lang="nan-Latn">Tsuanchiu</b> 同时用到 ts 和 ch。本图选用厦门市区的一种读法，齿龈音 ts、tsh、s 在 i 或前滑音 j 前腭化，分别写 ch、chh、sh。第二组里的 chh 是送气音。思北 <b lang="nan-Latn">Supak</b> 的 s 保持齿龈音。词条内保留资料的原始音标。<a href="https://www11.ihp.sinica.edu.tw/storage/w2_file/4177IfKIdLN.pdf#page=5">董同龢《厦门方言的音韵》，第 235 页</a></p>
-    <p lang="en">Tsuanchiu (泉州) illustrates both ts and ch. This atlas follows an Amoy pronunciation in which ts, tsh and s become palatal before i or the glide j, written ch, chh and sh. The extra h in chh marks aspiration. Supak retains s. Source transcriptions are preserved in each entry.</p></details></header>
-  <div class="name-filters"><input type="search" id="name-search" aria-label="查名称、读音或线路编号 / Search names, readings or line codes" placeholder="查名称、读音或线路编号 · Search names, readings or line codes"><select id="name-type" aria-label="地图对象 / Map feature"><option value="">全部 · All</option><option value="station">车站 · Stations</option><option value="line">线路 · Lines</option><option value="place">地名 · Places</option></select></div>
-  <p id="name-count" role="status">读取地名中 · Loading names</p><div id="name-list" class="name-list"></div><button class="name-more" id="name-more" hidden>显示更多 · Show more</button>
-</main><script defer src="./gazetteer.js?v=d75ab4c6de14"></script></body></html>
+  <header><h1>站名与读音 <span lang="en">Station Names and Pronunciation</span></h1>
+    <p>站名的专名按闽南语拼写并连写，英文按官方英文站名，其中的汉语拼音改为本图拼写，其余英文照留。读音的文读与白读以有据的闽南语站名读音为准。</p>
+    <p lang="en">Proper names are spelt in Hokkien and joined within each word. English follows the official station names, with their pinyin respelt in this atlas's spelling and English words kept.</p>
+    <p>齿龈音 ts、tsh、s 在 i 或前滑音 j 前腭化，分别写 ch、chh、sh；元音鼻化不标；o 与 oo 统一写 o。</p>
+    <p lang="en">Before i or the glide j, ts, tsh and s are written ch, chh and sh. Vowel nasality is not written, and both o vowels are spelt o.</p>
+  </header>
+  <div class="name-filters"><input type="search" id="name-search" aria-label="查名称、读音或线路编号 / Search names, readings or line codes" placeholder="查名称、读音或线路编号 · Search names, readings or line codes"><select id="name-type" aria-label="地图对象 / Map feature"><option value="">全部 · All</option><option value="station">车站 · Stations</option><option value="line">线路 · Lines</option></select></div>
+  <p id="name-count" role="status">读取站名中 · Loading names</p><div id="name-list" class="name-list"></div><button class="name-more" id="name-more" hidden>显示更多 · Show more</button>
+</main><script defer src="./gazetteer.js?v=05022962fd99"></script></body></html>

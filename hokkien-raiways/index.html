@@ -9,14 +9,14 @@
     <meta name="theme-color" content="#841634" />
     <meta
       name="description"
-      content="浏览厦门、漳州和泉州（含金门）的市内铁路、跨城市域铁路和城际铁路，按城市与服务类型查找线路、车站及换乘。"
+      content="架空铁路图：国铁与市铁的线路、车站和换乘。"
     />
     <title>轨道交通图 · HOKKIEN RAIWAYS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=d75ab4c6de14" />
-    <script src="./map-engine.js?v=d75ab4c6de14" defer></script>
-    <script src="./route-planner.js?v=d75ab4c6de14" defer></script>
-    <script src="./ui.js?v=d75ab4c6de14" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=05022962fd99" />
+    <script src="./map-engine.js?v=05022962fd99" defer></script>
+    <script src="./route-planner.js?v=05022962fd99" defer></script>
+    <script src="./ui.js?v=05022962fd99" defer></script>
   </head>
   <body>
     <header class="mast">
@@ -71,10 +71,6 @@
           ></span
           ><select id="region-filter" aria-label="选择地区 / Select area">
             <option value="">全网</option>
-            <option value="厦门">厦门</option>
-            <option value="厦门本岛">厦门本岛</option>
-            <option value="漳州">漳州</option>
-            <option value="泉州">泉州</option>
           </select></span
         >
         <div id="region-tabs" aria-label="地区选项 / Area options"></div>
@@ -244,10 +240,9 @@
         </button>
       </div>
       <p>
-        本图展示厦门、漳州和泉州的架空铁路网络与国界。金门归入泉州服务区。综合站的不同站台计为一站。高峰班距为工作日调度设定。<br /><span
+        本图展示架空的国铁与市铁线网及国界。综合站的不同站台计为一站。高峰班距为工作日调度设定。<br /><span
           lang="en"
-          >The map shows a fictional rail network and national boundary covering
-          <span id="key-areas">the three cities</span>. <span id="key-island">Kim-mng</span> is part of the <span id="key-city">Tsuan-tsiu</span> service area.
+          >The map shows a fictional National Railway and City Railway network and its national boundary.
           Platforms within the same interchange count as a single station. Peak
           headways follow the proposed weekday service plan.</span
         >
@@ -290,7 +285,7 @@
           rel="noopener"
           >OpenStreetMap</a
         >，部分区域道路参考 Natural Earth。地形、水系与架空国界的来源见<a
-          href="./assets/national-map.json?v=d75ab4c6de14"
+          href="./assets/national-map.json?v=05022962fd99"
           >地图数据说明</a
         >。
       </p>
@@ -303,14 +298,14 @@
           >OpenStreetMap</a
         >, supplemented in some areas by Natural Earth. Sources for the terrain,
         water features and fictional boundary are listed in the
-        <a href="./assets/national-map.json?v=d75ab4c6de14">map data notes</a>.
+        <a href="./assets/national-map.json?v=05022962fd99">map data notes</a>.
       </p>
       <p class="data-credit" lang="en">
         Contains modified Copernicus Sentinel-2 data (2025–2026)
       </p>
       <div class="info-actions">
         <a href="./research.html">线路研究 · Research</a
-        ><a href="./assets/network.json?v=d75ab4c6de14" download>线网数据 · Network data</a>
+        ><a href="./assets/network.json?v=05022962fd99" download>线网数据 · Network data</a>
       </div>
     </dialog>
     <dialog id="trip" aria-labelledby="trip-title">
@@ -418,7 +413,7 @@
     </dialog>
     <noscript
       >浏览地图需要 JavaScript。 Enable JavaScript to view the map.
-      <a href="./assets/network.json?v=d75ab4c6de14"
+      <a href="./assets/network.json?v=05022962fd99"
         >下载线路数据 · Download network data</a
       ></noscript
     >
