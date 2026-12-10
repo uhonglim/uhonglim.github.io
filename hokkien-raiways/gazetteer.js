@@ -40,7 +40,7 @@
     return result.json();
   }
   try {
-    const [catalog, network] = await Promise.all([json("./assets/names.json?v=2e1d68c02b0e"),json("./assets/network.json?v=2e1d68c02b0e")]);
+    const [catalog, network] = await Promise.all([json("./assets/names.json?v=7da6b94b5b91"),json("./assets/network.json?v=7da6b94b5b91")]);
     const rows = [];
     const groups = new Map([
       ["G", ["国铁", "National Railway"]],

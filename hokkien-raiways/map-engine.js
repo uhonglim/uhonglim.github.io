@@ -312,8 +312,7 @@ window.MetroMap = (() => {
     const north=element('g',{},hud);
     element('circle',{r:14,cy:1,fill:'#111517','fill-opacity':.72,stroke:'#b1b6b5','stroke-opacity':.3},north);
     element('path',{d:'M0-7 -4.5 7 0 4.5 4.5 7Z',fill:'#f3f4ef'},north);
-    textNode(north,'N',{x:0,y:-19,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#fff',stroke:'#202527','stroke-width':2,'paint-order':'stroke'});
-    const bar=element('g',{},hud);
+    const bar=element('g',{display:'none'},hud);  // no text on the map but station names
     const scalePanel=element('rect',{y:-18,height:24,rx:2,fill:'#111517','fill-opacity':.7},bar);
     const scaleLine=element('path',{fill:'none',stroke:'#e8ebe7','stroke-width':1.5},bar);
     const scaleText=textNode(bar,'',{'font-size':10,fill:'#f4f4f1','text-anchor':'middle'});
@@ -496,7 +495,7 @@ window.MetroMap = (() => {
       if(national)return Promise.resolve(true);
       if(nationalRequest)return nationalRequest;
       container.dataset.countryMap='loading';
-      nationalRequest=json('./assets/national-map.json?v=2e1d68c02b0e').then(cfg=>{
+      nationalRequest=json('./assets/national-map.json?v=7da6b94b5b91').then(cfg=>{
         if(!validRect(cfg.world)||!validRect(cfg.territoryBounds)||!validRect(cfg.core)||!cfg.layers)throw new Error('Invalid national map');
         national=cfg;world=cfg.world;core=cfg.core;countryRect=asBounds(cfg.territoryBounds);
         imageRect(nationalOverview,world);imageRect(nationalVector,world);
